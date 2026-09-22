@@ -1,0 +1,39 @@
+:root {
+  /* Brand */
+  --pa-primary: #4f46e5;
+  --pa-primary-dark: #3730a3;
+  --pa-primary-light: #eef2ff;
+
+  --pa-secondary: #0f172a;
+  --pa-accent: #06b6d4;
+
+  /* Semantic */
+  --pa-success: #16a34a;
+  --pa-warning: #d97706;
+  --pa-danger: #dc2626;
+  --pa-info: #0284c7;
+
+  /* Neutral */
+  --pa-white: #ffffff;
+  --pa-background: #f8fafc;
+  --pa-surface: #ffffff;
+  --pa-border: #e2e8f0;
+
+  --pa-text: #0f172a;
+  --pa-text-secondary: #64748b;
+  --pa-text-muted: #94a3b8;
+
+  /* Radius */
+  --pa-radius-sm: 0.5rem;
+  --pa-radius-md: 0.75rem;
+  --pa-radius-lg: 1rem;
+  --pa-radius-xl: 1.5rem;
+
+  /* Shadows */
+  --pa-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --pa-shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --pa-shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.12);
+
+  /* Transition */
+  --pa-transition: 180ms ease;
+}

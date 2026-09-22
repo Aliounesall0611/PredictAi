@@ -1,0 +1,49 @@
+<nav class="navbar navbar-expand-lg pa-navbar sticky-top">
+  <div class="container py-2">
+    <a class="navbar-brand pa-brand" href="{% url 'core:home' %}">
+      <span class="pa-brand-icon">
+        <i class="bi bi-graph-up-arrow"></i>
+      </span>
+
+      <span> PredictAI </span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#mainNavbar"
+      aria-controls="mainNavbar"
+      aria-expanded="false"
+      aria-label="Ouvrir le menu de navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link active" href="{% url 'core:home' %}"> Accueil </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#fonctionnalites"> Fonctionnalités </a>
+        </li>
+
+        <li class="nav-item mt-2 mt-lg-0">
+          <a class="btn-pa-outline" href="#">
+            <i class="bi bi-box-arrow-in-right"></i>
+            Connexion
+          </a>
+        </li>
+
+        <li class="nav-item mt-2 mt-lg-0">
+          <a class="btn-pa-primary" href="#">
+            <i class="bi bi-person-plus"></i>
+            Commencer
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

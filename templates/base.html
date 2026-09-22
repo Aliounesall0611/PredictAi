@@ -1,0 +1,53 @@
+{% load static %}
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <meta
+      name="description"
+      content="PredictAI aide à anticiper le churn client grâce au Machine Learning."
+    />
+
+    <title>{% block title %} PredictAI {% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+
+    <!-- PredictAI Design System -->
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}" />
+
+    <link rel="stylesheet" href="{% static 'css/base.css' %}" />
+
+    <link rel="stylesheet" href="{% static 'css/components.css' %}" />
+
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}" />
+
+    {% block extra_css %} {% endblock %}
+  </head>
+
+  <body>
+    {% include "partials/navbar.html" %}
+
+    <main>{% block content %} {% endblock %}</main>
+
+    {% include "partials/footer.html" %}
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %} {% endblock %}
+  </body>
+</html>
