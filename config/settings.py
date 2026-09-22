@@ -246,3 +246,23 @@ REDIS_PORT = config(
 )
 
 REDIS_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}/0"
+
+# ---------------------------------------------------------
+# CELERY
+# ---------------------------------------------------------
+
+CELERY_BROKER_URL = REDIS_URL
+
+CELERY_RESULT_BACKEND = REDIS_URL
+
+CELERY_ACCEPT_CONTENT = [
+    "json",
+]
+
+CELERY_TASK_SERIALIZER = "json"
+
+CELERY_RESULT_SERIALIZER = "json"
+
+CELERY_TIMEZONE = TIME_ZONE
+
+CELERY_TASK_TRACK_STARTED = True
