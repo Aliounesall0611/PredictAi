@@ -1,0 +1,820 @@
+openapi: 3.0.3
+info:
+  title: PredictAI REST API
+  version: 1.0.0
+  description: API REST v1 de PredictAI. Elle permet l'authentification par token,
+    la prédiction du churn client, la consultation de l'historique, l'accès aux statistiques
+    utilisateur et aux informations du modèle Machine Learning.
+  contact:
+    name: PredictAI
+paths:
+  /api/v1/:
+    get:
+      operationId: root_retrieve
+      description: Retourne la version de l'API et les principales ressources disponibles.
+      summary: Point d'entrée de l'API PredictAI
+      tags:
+      - Documentation
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: Authentifie un utilisateur avec son adresse e-mail et son mot de
+        passe puis retourne un token PredictAI.
+      summary: Obtenir un token API
+      tags:
+      - Authentification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenLoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenLoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenLoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/token/revoke/:
+    post:
+      operationId: auth_token_revoke_create
+      description: POST /api/v1/auth/token/revoke/
+      summary: Révoquer le token API
+      tags:
+      - Authentification
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/docs/:
+    get:
+      operationId: docs_retrieve
+      description: Documentation JSON historique de l'API PredictAI.
+      summary: Documentation JSON légère
+      tags:
+      - Documentation
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: me_retrieve
+      description: |-
+        GET /api/v1/me/
+
+        Retourne uniquement les informations
+        de l'utilisateur correspondant au token.
+      summary: Utilisateur actuellement connecté
+      tags:
+      - Compte
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/model/:
+    get:
+      operationId: model_retrieve
+      description: |-
+        GET /api/v1/model/
+
+        Retourne les informations publiques
+        concernant le modèle ML actuellement
+        utilisé par PredictAI.
+      summary: Informations sur le modèle ML
+      tags:
+      - Modèle
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/predict/:
+    post:
+      operationId: predict_create
+      description: Exécute le modèle Machine Learning PredictAI et sauvegarde la prédiction
+        pour l'utilisateur authentifié.
+      summary: Prédire le churn d'un client
+      tags:
+      - Prédictions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChurnPredictionInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChurnPredictionInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChurnPredictionInputRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictionResult'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/predictions/:
+    get:
+      operationId: predictions_list
+      description: |-
+        GET /api/v1/predictions/
+
+        Retourne uniquement les prédictions
+        appartenant à l'utilisateur connecté.
+
+        Filtres disponibles :
+
+        ?risk_level=low
+        ?risk_level=medium
+        ?risk_level=high
+
+        ?prediction=0
+        ?prediction=1
+
+        ?batch=true
+        ?batch=false
+      summary: Historique des prédictions
+      parameters:
+      - in: query
+        name: batch
+        schema:
+          type: boolean
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: prediction
+        schema:
+          type: integer
+          enum:
+          - 0
+          - 1
+      - in: query
+        name: risk_level
+        schema:
+          type: string
+          enum:
+          - high
+          - low
+          - medium
+      tags:
+      - Prédictions
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPredictionListList'
+          description: ''
+  /api/v1/predictions/{id}/:
+    get:
+      operationId: predictions_retrieve
+      description: |-
+        GET /api/v1/predictions/<id>/
+
+        Un utilisateur ne peut récupérer
+        que ses propres prédictions.
+      summary: Détail d'une prédiction
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Prédictions
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictionDetail'
+          description: ''
+  /api/v1/stats/:
+    get:
+      operationId: stats_retrieve
+      description: |-
+        GET /api/v1/stats/
+
+        Retourne les statistiques PredictAI
+        de l'utilisateur authentifié.
+      summary: Statistiques de l'utilisateur
+      tags:
+      - Prédictions
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+components:
+  schemas:
+    ChurnPredictionInputRequest:
+      type: object
+      description: |-
+        Valide les données reçues par
+        l'API de prédiction PredictAI.
+      properties:
+        gender:
+          $ref: '#/components/schemas/GenderEnum'
+        SeniorCitizen:
+          $ref: '#/components/schemas/PaperlessBillingEnum'
+        Partner:
+          $ref: '#/components/schemas/PaperlessBillingEnum'
+        Dependents:
+          $ref: '#/components/schemas/PaperlessBillingEnum'
+        tenure:
+          type: integer
+          maximum: 72
+          minimum: 0
+        PhoneService:
+          $ref: '#/components/schemas/PaperlessBillingEnum'
+        MultipleLines:
+          $ref: '#/components/schemas/MultipleLinesEnum'
+        InternetService:
+          $ref: '#/components/schemas/InternetServiceEnum'
+        OnlineSecurity:
+          $ref: '#/components/schemas/OnlineSecurityEnum'
+        OnlineBackup:
+          $ref: '#/components/schemas/OnlineBackupEnum'
+        DeviceProtection:
+          $ref: '#/components/schemas/DeviceProtectionEnum'
+        TechSupport:
+          $ref: '#/components/schemas/TechSupportEnum'
+        StreamingTV:
+          $ref: '#/components/schemas/StreamingTVEnum'
+        StreamingMovies:
+          $ref: '#/components/schemas/StreamingMoviesEnum'
+        Contract:
+          $ref: '#/components/schemas/ContractEnum'
+        PaperlessBilling:
+          $ref: '#/components/schemas/PaperlessBillingEnum'
+        PaymentMethod:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        MonthlyCharges:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        TotalCharges:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - Contract
+      - Dependents
+      - DeviceProtection
+      - InternetService
+      - MonthlyCharges
+      - MultipleLines
+      - OnlineBackup
+      - OnlineSecurity
+      - PaperlessBilling
+      - Partner
+      - PaymentMethod
+      - PhoneService
+      - SeniorCitizen
+      - StreamingMovies
+      - StreamingTV
+      - TechSupport
+      - TotalCharges
+      - gender
+      - tenure
+    ContractEnum:
+      enum:
+      - Month-to-month
+      - One year
+      - Two year
+      type: string
+      description: |-
+        * `Month-to-month` - Mensuel
+        * `One year` - Un an
+        * `Two year` - Deux ans
+    CurrentUser:
+      type: object
+      description: |-
+        Informations publiques du compte
+        actuellement authentifié.
+
+        Aucun champ sensible n'est exposé.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Adresse e-mail
+        first_name:
+          type: string
+          readOnly: true
+          title: Prénom
+        last_name:
+          type: string
+          readOnly: true
+          title: Nom
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+          title: Rôle
+        role_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date de création
+      required:
+      - created_at
+      - email
+      - first_name
+      - id
+      - last_name
+      - role
+      - role_label
+    DeviceProtectionEnum:
+      enum:
+      - 'No'
+      - 'Yes'
+      - No internet service
+      type: string
+      description: |-
+        * `No` - Non
+        * `Yes` - Oui
+        * `No internet service` - Aucun service Internet
+    GenderEnum:
+      enum:
+      - Female
+      - Male
+      type: string
+      description: |-
+        * `Female` - Femme
+        * `Male` - Homme
+    InternetServiceEnum:
+      enum:
+      - DSL
+      - Fiber optic
+      - 'No'
+      type: string
+      description: |-
+        * `DSL` - DSL
+        * `Fiber optic` - Fibre optique
+        * `No` - Aucun
+    MultipleLinesEnum:
+      enum:
+      - 'No'
+      - 'Yes'
+      - No phone service
+      type: string
+      description: |-
+        * `No` - Non
+        * `Yes` - Oui
+        * `No phone service` - Aucun service téléphonique
+    OnlineBackupEnum:
+      enum:
+      - 'No'
+      - 'Yes'
+      - No internet service
+      type: string
+      description: |-
+        * `No` - Non
+        * `Yes` - Oui
+        * `No internet service` - Aucun service Internet
+    OnlineSecurityEnum:
+      enum:
+      - 'No'
+      - 'Yes'
+      - No internet service
+      type: string
+      description: |-
+        * `No` - Non
+        * `Yes` - Oui
+        * `No internet service` - Aucun service Internet
+    PaginatedPredictionListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PredictionList'
+    PaperlessBillingEnum:
+      enum:
+      - 'No'
+      - 'Yes'
+      type: string
+      description: |-
+        * `No` - Non
+        * `Yes` - Oui
+    PaymentMethodEnum:
+      enum:
+      - Electronic check
+      - Mailed check
+      - Bank transfer (automatic)
+      - Credit card (automatic)
+      type: string
+      description: |-
+        * `Electronic check` - Chèque électronique
+        * `Mailed check` - Chèque envoyé par courrier
+        * `Bank transfer (automatic)` - Virement bancaire automatique
+        * `Credit card (automatic)` - Carte bancaire automatique
+    PredictionDetail:
+      type: object
+      description: |-
+        Version complète d'une prédiction
+        accessible depuis l'API.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        input_data:
+          readOnly: true
+          title: Données du client
+        prediction:
+          allOf:
+          - $ref: '#/components/schemas/PredictionEnum'
+          readOnly: true
+          title: Prédiction
+        prediction_label:
+          type: string
+          readOnly: true
+          title: Libellé de la prédiction
+        churn_probability:
+          type: number
+          format: double
+          readOnly: true
+          title: Probabilité de churn
+        churn_probability_percent:
+          type: string
+          readOnly: true
+        risk_level:
+          allOf:
+          - $ref: '#/components/schemas/RiskLevelEnum'
+          readOnly: true
+          title: Niveau de risque
+        threshold:
+          type: number
+          format: double
+          readOnly: true
+          title: Seuil de décision
+        model_name:
+          type: string
+          readOnly: true
+          title: Nom du modèle
+        model_version:
+          type: string
+          readOnly: true
+          title: Version du modèle
+        batch_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date de création
+      required:
+      - batch_id
+      - churn_probability
+      - churn_probability_percent
+      - created_at
+      - id
+      - input_data
+      - model_name
+      - model_version
+      - prediction
+      - prediction_label
+      - risk_level
+      - threshold
+    PredictionEnum:
+      enum:
+      - 0
+      - 1
+      type: integer
+      description: |-
+        * `0` - Pas de churn
+        * `1` - Churn
+    PredictionList:
+      type: object
+      description: |-
+        Version légère utilisée
+        dans l'historique API.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        prediction:
+          allOf:
+          - $ref: '#/components/schemas/PredictionEnum'
+          readOnly: true
+          title: Prédiction
+        prediction_label:
+          type: string
+          readOnly: true
+          title: Libellé de la prédiction
+        churn_probability:
+          type: number
+          format: double
+          readOnly: true
+          title: Probabilité de churn
+        churn_probability_percent:
+          type: string
+          readOnly: true
+        risk_level:
+          allOf:
+          - $ref: '#/components/schemas/RiskLevelEnum'
+          readOnly: true
+          title: Niveau de risque
+        model_name:
+          type: string
+          readOnly: true
+          title: Nom du modèle
+        model_version:
+          type: string
+          readOnly: true
+          title: Version du modèle
+        batch_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date de création
+      required:
+      - batch_id
+      - churn_probability
+      - churn_probability_percent
+      - created_at
+      - id
+      - model_name
+      - model_version
+      - prediction
+      - prediction_label
+      - risk_level
+    PredictionResult:
+      type: object
+      description: |-
+        Réponse retournée après
+        POST /api/v1/predict/.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        prediction:
+          allOf:
+          - $ref: '#/components/schemas/PredictionEnum'
+          readOnly: true
+          title: Prédiction
+        prediction_label:
+          type: string
+          readOnly: true
+          title: Libellé de la prédiction
+        churn_probability:
+          type: number
+          format: double
+          readOnly: true
+          title: Probabilité de churn
+        churn_probability_percent:
+          type: string
+          readOnly: true
+        risk_level:
+          allOf:
+          - $ref: '#/components/schemas/RiskLevelEnum'
+          readOnly: true
+          title: Niveau de risque
+        threshold:
+          type: number
+          format: double
+          readOnly: true
+          title: Seuil de décision
+        model_name:
+          type: string
+          readOnly: true
+          title: Nom du modèle
+        model_version:
+          type: string
+          readOnly: true
+          title: Version du modèle
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Date de création
+      required:
+      - churn_probability
+      - churn_probability_percent
+      - created_at
+      - id
+      - model_name
+      - model_version
+      - prediction
+      - prediction_label
+      - risk_level
+      - threshold
+    RiskLevelEnum:
+      enum:
+      - low
+      - medium
+      - high
+      type: string
+      description: |-
+        * `low` - Risque faible
+        * `medium` - Risque modéré
+        * `high` - Risque élevé
+    RoleEnum:
+      enum:
+      - user
+      - analyst
+      - admin
+      type: string
+      description: |-
+        * `user` - Utilisateur
+        * `analyst` - Analyste
+        * `admin` - Administrateur
+    StreamingMoviesEnum:
+      enum:
+      - 'No'
+      - 'Yes'
+      - No internet service
+      type: string
+      description: |-
+        * `No` - Non
+        * `Yes` - Oui
+        * `No internet service` - Aucun service Internet
+    StreamingTVEnum:
+      enum:
+      - 'No'
+      - 'Yes'
+      - No internet service
+      type: string
+      description: |-
+        * `No` - Non
+        * `Yes` - Oui
+        * `No internet service` - Aucun service Internet
+    TechSupportEnum:
+      enum:
+      - 'No'
+      - 'Yes'
+      - No internet service
+      type: string
+      description: |-
+        * `No` - Non
+        * `Yes` - Oui
+        * `No internet service` - Aucun service Internet
+    TokenLoginRequest:
+      type: object
+      description: |-
+        Valide les identifiants utilisés
+        pour obtenir un token API.
+      properties:
+        email:
+          type: string
+          format: email
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+  securitySchemes:
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"
+tags:
+- name: Documentation
+  description: Informations générales sur l'API PredictAI.
+- name: Authentification
+  description: Création et révocation des tokens API.
+- name: Compte
+  description: Informations relatives à l'utilisateur authentifié.
+- name: Prédictions
+  description: Prédiction du churn et historique utilisateur.
+- name: Statistiques
+  description: Statistiques consolidées des prédictions.
+- name: Modèle
+  description: Informations publiques sur le modèle Machine Learning.

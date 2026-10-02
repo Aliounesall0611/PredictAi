@@ -88,3 +88,6 @@ mlartifacts/
 
 .env.docker
 .env.production
+
+celerybeat-schedule
+celerybeat-schedule.*

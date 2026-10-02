@@ -1956,7 +1956,7 @@ def get_batch_statistics(
         "largest_batch_rows": (
             largest_batch_rows
         ),
-    }    
+    }     
 def get_batch_prediction_analysis(
     *,
     batches: QuerySet,

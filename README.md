@@ -140,3 +140,4 @@ flowchart TD
 
     ALLOY --> LOKI
     LOKI --> GRAFANA
+```    

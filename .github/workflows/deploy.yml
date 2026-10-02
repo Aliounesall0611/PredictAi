@@ -1,15 +1,13 @@
 name: PredictAI Production Deploy
 
-
 on:
-
   workflow_dispatch:
 
-  push:
+ # push:
 
-    branches:
+ #   branches:
 
-      - main
+  #    - main
 
     paths-ignore:
 

@@ -53,4 +53,4 @@ flowchart TD
     PROM --> GRAFANA
 
     ALLOY --> LOKI
-    LOKI --> GRAFANA
+    LOKI --> GRAFANA 
