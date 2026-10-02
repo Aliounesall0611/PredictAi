@@ -2,14 +2,16 @@ name: predictai-prod
 
 
 x-app-common: &app-common
+
   build:
     context: .
     dockerfile: Dockerfile
 
   env_file:
-    - ${PREDICTAI_ENV_FILE:-.env.docker}
+    - ${PREDICTAI_ENV_FILE:-.env.production}
 
   environment:
+
     POSTGRES_HOST: db
     POSTGRES_PORT: "5432"
 
@@ -28,13 +30,12 @@ x-app-common: &app-common
 
     PREDICTAI_RATE_LIMIT_ENABLED: "true"
 
-    PREDICTAI_MODEL_SOURCE: mlflow
-
     PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL: "true"
 
     PREDICTAI_TRUST_PROXY_HEADERS: "true"
 
   depends_on:
+
     db:
       condition: service_healthy
 
@@ -42,6 +43,7 @@ x-app-common: &app-common
       condition: service_healthy
 
   volumes:
+
     - media_data:/app/media
 
     - mlflow_artifacts:/mlflow/artifacts
@@ -54,19 +56,22 @@ services:
   # ==========================================================
 
   db:
+
     image: postgres:17-alpine
 
     restart: always
 
     env_file:
-      - .env.docker
+      - ${PREDICTAI_ENV_FILE:-.env.production}
 
     volumes:
+
       - postgres_data:/var/lib/postgresql/data
 
       - ./docker/postgres/10-create-mlflow.sql:/docker-entrypoint-initdb.d/10-create-mlflow.sql:ro
 
     healthcheck:
+
       test:
         [
           "CMD-SHELL",
@@ -74,7 +79,9 @@ services:
         ]
 
       interval: 5s
+
       timeout: 5s
+
       retries: 20
 
       start_period: 10s
@@ -85,6 +92,7 @@ services:
   # ==========================================================
 
   redis:
+
     image: redis:7.4-alpine
 
     restart: always
@@ -97,9 +105,11 @@ services:
       ]
 
     volumes:
+
       - redis_data:/data
 
     healthcheck:
+
       test:
         [
           "CMD",
@@ -108,7 +118,9 @@ services:
         ]
 
       interval: 5s
+
       timeout: 3s
+
       retries: 20
 
 
@@ -117,19 +129,24 @@ services:
   # ==========================================================
 
   mlflow:
+
     <<: *app-common
 
     restart: always
 
     environment:
+
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
 
       WAIT_FOR_DB: "1"
+
       WAIT_FOR_REDIS: "0"
 
       RUN_MIGRATIONS: "0"
+
       RUN_COLLECTSTATIC: "0"
+
       RUN_DJANGO_CHECK: "0"
 
       PREDICTAI_ENV: production
@@ -146,16 +163,20 @@ services:
       "
 
     depends_on:
+
       db:
         condition: service_healthy
 
     volumes:
+
       - mlflow_artifacts:/mlflow/artifacts
 
     expose:
+
       - "5050"
 
     healthcheck:
+
       test:
         [
           "CMD-SHELL",
@@ -163,7 +184,9 @@ services:
         ]
 
       interval: 10s
+
       timeout: 5s
+
       retries: 30
 
       start_period: 20s
@@ -174,11 +197,13 @@ services:
   # ==========================================================
 
   web:
+
     <<: *app-common
 
     restart: always
 
     environment:
+
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
 
@@ -197,8 +222,6 @@ services:
 
       PREDICTAI_RATE_LIMIT_ENABLED: "true"
 
-      PREDICTAI_MODEL_SOURCE: mlflow
-
       PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL: "true"
 
       PREDICTAI_TRUST_PROXY_HEADERS: "true"
@@ -206,6 +229,7 @@ services:
       PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus-multiproc
 
       WAIT_FOR_DB: "1"
+
       WAIT_FOR_REDIS: "1"
 
       RUN_MIGRATIONS: "1"
@@ -216,16 +240,18 @@ services:
 
     command:
       [
-      "gunicorn",
-      "-c",
-      "gunicorn.conf.py",
-      "config.wsgi:application"
+        "gunicorn",
+        "-c",
+        "gunicorn.conf.py",
+        "config.wsgi:application"
       ]
 
     ports:
+
       - "127.0.0.1:8000:8000"
 
     healthcheck:
+
       test:
         [
           "CMD-SHELL",
@@ -233,22 +259,26 @@ services:
         ]
 
       interval: 10s
+
       timeout: 5s
+
       retries: 20
 
       start_period: 30s
 
 
   # ==========================================================
-  # CELERY
+  # CELERY WORKER
   # ==========================================================
 
   celery:
+
     <<: *app-common
 
     restart: always
 
     environment:
+
       POSTGRES_HOST: db
 
       REDIS_HOST: redis
@@ -263,15 +293,16 @@ services:
 
       PREDICTAI_CACHE_URL: redis://redis:6379/1
 
-      PREDICTAI_MODEL_SOURCE: mlflow
-
       PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL: "true"
 
       WAIT_FOR_DB: "1"
+
       WAIT_FOR_REDIS: "1"
 
       RUN_MIGRATIONS: "0"
+
       RUN_COLLECTSTATIC: "0"
+
       RUN_DJANGO_CHECK: "1"
 
     command:
@@ -289,11 +320,13 @@ services:
   # ==========================================================
 
   celery-beat:
+
     <<: *app-common
 
     restart: always
 
     environment:
+
       POSTGRES_HOST: db
 
       REDIS_HOST: redis
@@ -307,10 +340,13 @@ services:
       PREDICTAI_CACHE_URL: redis://redis:6379/1
 
       WAIT_FOR_DB: "1"
+
       WAIT_FOR_REDIS: "1"
 
       RUN_MIGRATIONS: "0"
+
       RUN_COLLECTSTATIC: "0"
+
       RUN_DJANGO_CHECK: "1"
 
     command:
@@ -323,10 +359,6 @@ services:
         "--schedule=/tmp/celerybeat-schedule"
       ]
 
-
-# ============================================================
-# VOLUMES
-# ============================================================
 
 volumes:
 

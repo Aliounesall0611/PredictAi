@@ -1370,7 +1370,7 @@ PROMETHEUS_METRIC_NAMESPACE = (
 # ------------------------------------------------------------
 
 
-PROMETHEUS_EXPORT_MIGRATIONS = True
+PROMETHEUS_EXPORT_MIGRATIONS = False
 
 
 # ------------------------------------------------------------
