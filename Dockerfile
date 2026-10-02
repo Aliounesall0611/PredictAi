@@ -137,14 +137,6 @@ USER predictai
 EXPOSE 8000
 
 
-ENTRYPOINT [
-    "/app/docker/entrypoint.sh"
-]
+ENTRYPOINT ["/app/docker/entrypoint.sh"]
 
-
-CMD [
-    "gunicorn",
-    "-c",
-    "gunicorn.conf.py",
-    "config.wsgi:application"
-]
+CMD ["gunicorn", "-c", "gunicorn.conf.py", "config.wsgi:application"]
