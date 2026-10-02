@@ -1,17 +1,31 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
+
 from rest_framework import status
-from rest_framework.permissions import (
-    AllowAny,
-)
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 
+@extend_schema(
+    tags=[
+        "Documentation",
+    ],
+    summary=(
+        "Point d'entrée de l'API PredictAI"
+    ),
+    description=(
+        "Retourne la version de l'API et "
+        "les principales ressources disponibles."
+    ),
+    auth=[],
+    responses={
+        200: OpenApiTypes.OBJECT,
+    },
+)
 class APIRootAPIView(APIView):
     """
     GET /api/v1/
-
-    Point d'entrée public de
-    l'API PredictAI v1.
     """
 
     authentication_classes = []
@@ -26,18 +40,35 @@ class APIRootAPIView(APIView):
     ):
         return Response(
             {
-                "name": "PredictAI REST API",
+                "name": (
+                    "PredictAI REST API"
+                ),
                 "version": "v1",
                 "status": "available",
-                "authentication": (
-                    "Token"
-                ),
-                "documentation": (
-                    "/api/v1/docs/"
-                ),
+                "authentication": "Token",
+
+                "documentation": {
+                    "json": (
+                        "/api/v1/docs/"
+                    ),
+                    "openapi": (
+                        "/api/v1/schema/"
+                    ),
+                    "swagger": (
+                        "/api/v1/swagger/"
+                    ),
+                    "redoc": (
+                        "/api/v1/redoc/"
+                    ),
+                },
+
                 "endpoints": {
                     "authentication": (
                         "/api/v1/auth/token/"
+                    ),
+                    "token_revoke": (
+                        "/api/v1/"
+                        "auth/token/revoke/"
                     ),
                     "current_user": (
                         "/api/v1/me/"
@@ -60,14 +91,27 @@ class APIRootAPIView(APIView):
         )
 
 
+@extend_schema(
+    tags=[
+        "Documentation",
+    ],
+    summary=(
+        "Documentation JSON légère"
+    ),
+    description=(
+        "Documentation JSON historique "
+        "de l'API PredictAI."
+    ),
+    auth=[],
+    responses={
+        200: OpenApiTypes.OBJECT,
+    },
+)
 class APIDocumentationAPIView(
     APIView
 ):
     """
     GET /api/v1/docs/
-
-    Documentation JSON légère de
-    l'API PredictAI v1.
     """
 
     authentication_classes = []
@@ -91,12 +135,26 @@ class APIDocumentationAPIView(
                 ),
             },
 
+            "interactive_documentation": {
+                "swagger": (
+                    "/api/v1/swagger/"
+                ),
+                "redoc": (
+                    "/api/v1/redoc/"
+                ),
+                "openapi_schema": (
+                    "/api/v1/schema/"
+                ),
+            },
+
             "authentication": {
                 "type": "Token",
+
                 "header": (
                     "Authorization: "
                     "Token <token>"
                 ),
+
                 "obtain_token": {
                     "method": "POST",
                     "url": (
@@ -112,6 +170,7 @@ class APIDocumentationAPIView(
                         ),
                     },
                 },
+
                 "revoke_token": {
                     "method": "POST",
                     "url": (
@@ -134,10 +193,6 @@ class APIDocumentationAPIView(
                         "/api/v1/predict/"
                     ),
                     "authentication": True,
-                    "description": (
-                        "Effectue une prédiction "
-                        "de churn pour un client."
-                    ),
                 },
 
                 "predictions": {
@@ -147,10 +202,12 @@ class APIDocumentationAPIView(
                         "predictions/"
                     ),
                     "authentication": True,
+
                     "pagination": {
                         "default_page_size": 10,
                         "maximum_page_size": 50,
                     },
+
                     "filters": {
                         "risk_level": [
                             "low",
@@ -202,28 +259,39 @@ class APIDocumentationAPIView(
                 "tenure": 12,
                 "PhoneService": "Yes",
                 "MultipleLines": "No",
+
                 "InternetService": (
                     "Fiber optic"
                 ),
+
                 "OnlineSecurity": "No",
                 "OnlineBackup": "Yes",
-                "DeviceProtection": "No",
+
+                "DeviceProtection": (
+                    "No"
+                ),
+
                 "TechSupport": "No",
                 "StreamingTV": "Yes",
                 "StreamingMovies": "Yes",
+
                 "Contract": (
                     "Month-to-month"
                 ),
+
                 "PaperlessBilling": "Yes",
+
                 "PaymentMethod": (
                     "Electronic check"
                 ),
+
                 "MonthlyCharges": 89.50,
                 "TotalCharges": 1074.00,
             },
 
             "error_format": {
                 "success": False,
+
                 "error": {
                     "status_code": 400,
                     "code": (

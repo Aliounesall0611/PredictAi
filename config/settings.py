@@ -8,26 +8,17 @@ from decouple import Csv, config
 # BASE
 # ============================================================
 
-
-BASE_DIR = (
-    Path(__file__)
-    .resolve()
-    .parent
-    .parent
-)
-
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config(
     "SECRET_KEY"
 )
-
 
 DEBUG = config(
     "DEBUG",
     default=False,
     cast=bool,
 )
-
 
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS",
@@ -40,7 +31,6 @@ ALLOWED_HOSTS = config(
 # ENVIRONNEMENT
 # ============================================================
 
-
 PREDICTAI_ENV = (
     config(
         "PREDICTAI_ENV",
@@ -50,10 +40,8 @@ PREDICTAI_ENV = (
     .lower()
 )
 
-
 IS_PRODUCTION = (
-    PREDICTAI_ENV
-    == "production"
+    PREDICTAI_ENV == "production"
 )
 
 
@@ -61,13 +49,11 @@ IS_PRODUCTION = (
 # SÉCURITÉ HTTP
 # ============================================================
 
-
 SECURE_SSL_REDIRECT = config(
     "SECURE_SSL_REDIRECT",
     default=IS_PRODUCTION,
     cast=bool,
 )
-
 
 SESSION_COOKIE_SECURE = config(
     "SESSION_COOKIE_SECURE",
@@ -75,49 +61,32 @@ SESSION_COOKIE_SECURE = config(
     cast=bool,
 )
 
-
 CSRF_COOKIE_SECURE = config(
     "CSRF_COOKIE_SECURE",
     default=IS_PRODUCTION,
     cast=bool,
 )
 
-
 SESSION_COOKIE_HTTPONLY = True
-
-
-SESSION_COOKIE_SAMESITE = (
-    "Lax"
-)
-
-
-CSRF_COOKIE_SAMESITE = (
-    "Lax"
-)
-
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
-
 
 SECURE_REFERRER_POLICY = (
     "strict-origin-when-cross-origin"
 )
 
-
 SECURE_CROSS_ORIGIN_OPENER_POLICY = (
     "same-origin"
 )
 
-
-X_FRAME_OPTIONS = (
-    "DENY"
-)
+X_FRAME_OPTIONS = "DENY"
 
 
 # ============================================================
 # ENDPOINTS INTERNES
 # ============================================================
-
 
 SECURE_REDIRECT_EXEMPT = [
     r"^health/live/$",
@@ -130,7 +99,6 @@ SECURE_REDIRECT_EXEMPT = [
 # HSTS
 # ============================================================
 
-
 SECURE_HSTS_SECONDS = config(
     "SECURE_HSTS_SECONDS",
     default=(
@@ -141,18 +109,11 @@ SECURE_HSTS_SECONDS = config(
     cast=int,
 )
 
-
-SECURE_HSTS_INCLUDE_SUBDOMAINS = (
-    config(
-        (
-            "SECURE_HSTS_"
-            "INCLUDE_SUBDOMAINS"
-        ),
-        default=IS_PRODUCTION,
-        cast=bool,
-    )
+SECURE_HSTS_INCLUDE_SUBDOMAINS = config(
+    "SECURE_HSTS_INCLUDE_SUBDOMAINS",
+    default=IS_PRODUCTION,
+    cast=bool,
 )
-
 
 SECURE_HSTS_PRELOAD = config(
     "SECURE_HSTS_PRELOAD",
@@ -164,7 +125,6 @@ SECURE_HSTS_PRELOAD = config(
 # ============================================================
 # CSRF
 # ============================================================
-
 
 CSRF_TRUSTED_ORIGINS = [
     origin
@@ -182,18 +142,11 @@ CSRF_TRUSTED_ORIGINS = [
 # REVERSE PROXY
 # ============================================================
 
-
-PREDICTAI_TRUST_PROXY_HEADERS = (
-    config(
-        (
-            "PREDICTAI_TRUST_"
-            "PROXY_HEADERS"
-        ),
-        default=False,
-        cast=bool,
-    )
+PREDICTAI_TRUST_PROXY_HEADERS = config(
+    "PREDICTAI_TRUST_PROXY_HEADERS",
+    default=False,
+    cast=bool,
 )
-
 
 if PREDICTAI_TRUST_PROXY_HEADERS:
     SECURE_PROXY_SSL_HEADER = (
@@ -206,7 +159,6 @@ if PREDICTAI_TRUST_PROXY_HEADERS:
 # APPLICATIONS
 # ============================================================
 
-
 DJANGO_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -218,7 +170,6 @@ DJANGO_APPS = [
 
 
 THIRD_PARTY_APPS = [
-    # Django REST Framework
     "rest_framework",
     "rest_framework.authtoken",
 
@@ -226,7 +177,6 @@ THIRD_PARTY_APPS = [
     "django_prometheus",
 
     # Phase 20
-    # OpenAPI / Swagger / ReDoc
     "drf_spectacular",
 ]
 
@@ -237,18 +187,9 @@ LOCAL_APPS = [
     "apps.predictions.apps.PredictionsConfig",
     "apps.dashboard.apps.DashboardConfig",
     "apps.ml_engine.apps.MlEngineConfig",
-
-    (
-        "apps.notifications.apps."
-        "NotificationsConfig"
-    ),
-
+    "apps.notifications.apps.NotificationsConfig",
     "apps.mlops.apps.MLOpsConfig",
-
-    (
-        "apps.monitoring.apps."
-        "MonitoringConfig"
-    ),
+    "apps.monitoring.apps.MonitoringConfig",
 ]
 
 
@@ -260,22 +201,17 @@ INSTALLED_APPS = (
 
 
 # ============================================================
-# UTILISATEUR
+# USER
 # ============================================================
 
-
-AUTH_USER_MODEL = (
-    "accounts.User"
-)
+AUTH_USER_MODEL = "accounts.User"
 
 
 # ============================================================
-# MIDDLEWARES
+# MIDDLEWARE
 # ============================================================
-
 
 MIDDLEWARE = [
-    # Prometheus doit être premier.
     (
         "django_prometheus.middleware."
         "PrometheusBeforeMiddleware"
@@ -351,7 +287,6 @@ MIDDLEWARE = [
         "XFrameOptionsMiddleware"
     ),
 
-    # Prometheus doit être dernier.
     (
         "django_prometheus.middleware."
         "PrometheusAfterMiddleware"
@@ -360,19 +295,15 @@ MIDDLEWARE = [
 
 
 # ============================================================
-# URLS
+# URL
 # ============================================================
 
-
-ROOT_URLCONF = (
-    "config.urls"
-)
+ROOT_URLCONF = "config.urls"
 
 
 # ============================================================
 # TEMPLATES
 # ============================================================
-
 
 TEMPLATES = [
     {
@@ -382,8 +313,7 @@ TEMPLATES = [
         ),
 
         "DIRS": [
-            BASE_DIR
-            / "templates",
+            BASE_DIR / "templates",
         ],
 
         "APP_DIRS": True,
@@ -412,7 +342,6 @@ TEMPLATES = [
 # WSGI
 # ============================================================
 
-
 WSGI_APPLICATION = (
     "config.wsgi.application"
 )
@@ -421,7 +350,6 @@ WSGI_APPLICATION = (
 # ============================================================
 # POSTGRESQL + PROMETHEUS
 # ============================================================
-
 
 DATABASES = {
     "default": {
@@ -442,7 +370,7 @@ DATABASES = {
         ),
 
         "PASSWORD": config(
-            "POSTGRES_PASSWORD",
+            "POSTGRES_PASSWORD"
         ),
 
         "HOST": config(
@@ -472,9 +400,8 @@ DATABASES = {
 
 
 # ============================================================
-# MOTS DE PASSE
+# PASSWORD VALIDATION
 # ============================================================
-
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -512,19 +439,11 @@ AUTH_PASSWORD_VALIDATORS = [
 # INTERNATIONALISATION
 # ============================================================
 
+LANGUAGE_CODE = "fr-fr"
 
-LANGUAGE_CODE = (
-    "fr-fr"
-)
-
-
-TIME_ZONE = (
-    "UTC"
-)
-
+TIME_ZONE = "UTC"
 
 USE_I18N = True
-
 
 USE_TZ = True
 
@@ -533,28 +452,20 @@ USE_TZ = True
 # STATIC
 # ============================================================
 
-
-STATIC_URL = (
-    "static/"
-)
-
+STATIC_URL = "static/"
 
 STATICFILES_DIRS = [
-    BASE_DIR
-    / "static",
+    BASE_DIR / "static",
 ]
 
-
 STATIC_ROOT = (
-    BASE_DIR
-    / "staticfiles"
+    BASE_DIR / "staticfiles"
 )
 
 
 # ============================================================
 # STORAGE / WHITENOISE
 # ============================================================
-
 
 STORAGES = {
     "default": {
@@ -577,22 +488,16 @@ STORAGES = {
 # MEDIA
 # ============================================================
 
-
-MEDIA_URL = (
-    "media/"
-)
-
+MEDIA_URL = "media/"
 
 MEDIA_ROOT = (
-    BASE_DIR
-    / "media"
+    BASE_DIR / "media"
 )
 
 
 # ============================================================
-# UPLOADS / REQUEST SIZE
+# UPLOADS
 # ============================================================
-
 
 PREDICTAI_MAX_REQUEST_MB = config(
     "PREDICTAI_MAX_REQUEST_MB",
@@ -600,53 +505,34 @@ PREDICTAI_MAX_REQUEST_MB = config(
     cast=int,
 )
 
-
 PREDICTAI_MAX_REQUEST_BYTES = (
     PREDICTAI_MAX_REQUEST_MB
     * 1024
     * 1024
 )
 
-
 DATA_UPLOAD_MAX_MEMORY_SIZE = (
-    5
-    * 1024
-    * 1024
+    5 * 1024 * 1024
 )
-
 
 FILE_UPLOAD_MAX_MEMORY_SIZE = (
-    2
-    * 1024
-    * 1024
+    2 * 1024 * 1024
 )
 
-
-DATA_UPLOAD_MAX_NUMBER_FIELDS = (
-    2000
-)
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000
 
 
 # ============================================================
 # DJANGO REST FRAMEWORK
 # ============================================================
 
-
 REST_FRAMEWORK = {
-    # --------------------------------------------------------
-    # AUTHENTIFICATION
-    # --------------------------------------------------------
-
     "DEFAULT_AUTHENTICATION_CLASSES": [
         (
             "rest_framework.authentication."
             "TokenAuthentication"
         ),
     ],
-
-    # --------------------------------------------------------
-    # PERMISSIONS
-    # --------------------------------------------------------
 
     "DEFAULT_PERMISSION_CLASSES": [
         (
@@ -655,10 +541,6 @@ REST_FRAMEWORK = {
         ),
     ],
 
-    # --------------------------------------------------------
-    # RENDERER
-    # --------------------------------------------------------
-
     "DEFAULT_RENDERER_CLASSES": [
         (
             "rest_framework.renderers."
@@ -666,19 +548,10 @@ REST_FRAMEWORK = {
         ),
     ],
 
-    # --------------------------------------------------------
-    # EXCEPTIONS PREDICTAI
-    # --------------------------------------------------------
-
     "EXCEPTION_HANDLER": (
         "apps.core.api_exceptions."
         "predictai_exception_handler"
     ),
-
-    # --------------------------------------------------------
-    # PHASE 20
-    # OPENAPI
-    # --------------------------------------------------------
 
     "DEFAULT_SCHEMA_CLASS": (
         "drf_spectacular.openapi."
@@ -692,31 +565,25 @@ REST_FRAMEWORK = {
 # OPENAPI / SWAGGER / REDOC
 # ============================================================
 
-
 SPECTACULAR_SETTINGS = {
-    "TITLE": (
-        "PredictAI REST API"
-    ),
+    "TITLE": "PredictAI REST API",
 
     "DESCRIPTION": (
-        "API REST de PredictAI pour "
-        "l'authentification, la prédiction "
-        "du churn client, la consultation "
-        "de l'historique, les statistiques "
-        "et les informations du modèle."
+        "API REST v1 de PredictAI. "
+        "Elle permet l'authentification par token, "
+        "la prédiction du churn client, "
+        "la consultation de l'historique, "
+        "l'accès aux statistiques utilisateur "
+        "et aux informations du modèle Machine Learning."
     ),
 
-    "VERSION": (
-        "1.0.0"
-    ),
+    "VERSION": "1.0.0",
 
     "SERVE_INCLUDE_SCHEMA": False,
 
     "COMPONENT_SPLIT_REQUEST": True,
 
-    "SCHEMA_PATH_PREFIX": (
-        r"/api/v1"
-    ),
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
 
     "SORT_OPERATIONS": True,
 
@@ -729,10 +596,64 @@ SPECTACULAR_SETTINGS = {
 
     "SERVE_AUTHENTICATION": [],
 
+    "SWAGGER_UI_SETTINGS": {
+        "deepLinking": True,
+        "persistAuthorization": True,
+        "displayOperationId": False,
+    },
+
+    "REDOC_UI_SETTINGS": {
+        "hideDownloadButton": False,
+        "nativeScrollbars": True,
+    },
+
+    "TAGS": [
+        {
+            "name": "Documentation",
+            "description": (
+                "Informations générales "
+                "sur l'API PredictAI."
+            ),
+        },
+        {
+            "name": "Authentification",
+            "description": (
+                "Création et révocation "
+                "des tokens API."
+            ),
+        },
+        {
+            "name": "Compte",
+            "description": (
+                "Informations relatives "
+                "à l'utilisateur authentifié."
+            ),
+        },
+        {
+            "name": "Prédictions",
+            "description": (
+                "Prédiction du churn et "
+                "historique utilisateur."
+            ),
+        },
+        {
+            "name": "Statistiques",
+            "description": (
+                "Statistiques consolidées "
+                "des prédictions."
+            ),
+        },
+        {
+            "name": "Modèle",
+            "description": (
+                "Informations publiques sur "
+                "le modèle Machine Learning."
+            ),
+        },
+    ],
+
     "CONTACT": {
-        "name": (
-            "PredictAI"
-        ),
+        "name": "PredictAI",
     },
 }
 
@@ -740,7 +661,6 @@ SPECTACULAR_SETTINGS = {
 # ============================================================
 # DEFAULT PRIMARY KEY
 # ============================================================
-
 
 DEFAULT_AUTO_FIELD = (
     "django.db.models.BigAutoField"
@@ -751,19 +671,16 @@ DEFAULT_AUTO_FIELD = (
 # REDIS
 # ============================================================
 
-
 REDIS_HOST = config(
     "REDIS_HOST",
     default="127.0.0.1",
 )
-
 
 REDIS_PORT = config(
     "REDIS_PORT",
     default=6379,
     cast=int,
 )
-
 
 REDIS_URL = (
     f"redis://"
@@ -776,7 +693,6 @@ REDIS_URL = (
 # CACHE
 # ============================================================
 
-
 PREDICTAI_CACHE_BACKEND = (
     config(
         "PREDICTAI_CACHE_BACKEND",
@@ -785,7 +701,6 @@ PREDICTAI_CACHE_BACKEND = (
     .strip()
     .lower()
 )
-
 
 PREDICTAI_CACHE_URL = config(
     "PREDICTAI_CACHE_URL",
@@ -797,10 +712,7 @@ PREDICTAI_CACHE_URL = config(
 )
 
 
-if (
-    PREDICTAI_CACHE_BACKEND
-    == "redis"
-):
+if PREDICTAI_CACHE_BACKEND == "redis":
     CACHES = {
         "default": {
             "BACKEND": (
@@ -808,15 +720,8 @@ if (
                 "cache.backends.redis."
                 "RedisCache"
             ),
-
-            "LOCATION": (
-                PREDICTAI_CACHE_URL
-            ),
-
-            "KEY_PREFIX": (
-                "predictai"
-            ),
-
+            "LOCATION": PREDICTAI_CACHE_URL,
+            "KEY_PREFIX": "predictai",
             "TIMEOUT": 300,
         }
     }
@@ -829,15 +734,10 @@ else:
                 "cache.backends.locmem."
                 "LocMemCache"
             ),
-
             "LOCATION": (
                 "predictai-default-cache"
             ),
-
-            "KEY_PREFIX": (
-                "predictai"
-            ),
-
+            "KEY_PREFIX": "predictai",
             "TIMEOUT": 300,
         }
     }
@@ -847,18 +747,11 @@ else:
 # RATE LIMITING
 # ============================================================
 
-
-PREDICTAI_RATE_LIMIT_ENABLED = (
-    config(
-        (
-            "PREDICTAI_RATE_LIMIT_"
-            "ENABLED"
-        ),
-        default=IS_PRODUCTION,
-        cast=bool,
-    )
+PREDICTAI_RATE_LIMIT_ENABLED = config(
+    "PREDICTAI_RATE_LIMIT_ENABLED",
+    default=IS_PRODUCTION,
+    cast=bool,
 )
-
 
 PREDICTAI_RATE_LIMITS = {
     "accounts:login": {
@@ -892,32 +785,23 @@ PREDICTAI_RATE_LIMITS = {
 # CONTENT SECURITY POLICY
 # ============================================================
 
-
 PREDICTAI_CSP_ENABLED = config(
     "PREDICTAI_CSP_ENABLED",
     default=True,
     cast=bool,
 )
 
-
-PREDICTAI_CSP_REPORT_ONLY = (
-    config(
-        "PREDICTAI_CSP_REPORT_ONLY",
-        default=True,
-        cast=bool,
-    )
+PREDICTAI_CSP_REPORT_ONLY = config(
+    "PREDICTAI_CSP_REPORT_ONLY",
+    default=True,
+    cast=bool,
 )
-
 
 PREDICTAI_CSP_POLICY = (
     "default-src 'self'; "
-
     "base-uri 'self'; "
-
     "object-src 'none'; "
-
     "frame-ancestors 'none'; "
-
     "form-action 'self'; "
 
     "script-src "
@@ -954,39 +838,21 @@ PREDICTAI_CSP_POLICY = (
 # CELERY
 # ============================================================
 
+CELERY_BROKER_URL = REDIS_URL
 
-CELERY_BROKER_URL = (
-    REDIS_URL
-)
+CELERY_RESULT_BACKEND = REDIS_URL
 
-
-CELERY_RESULT_BACKEND = (
-    REDIS_URL
-)
-
-
-CELERY_TIMEZONE = (
-    TIME_ZONE
-)
-
+CELERY_TIMEZONE = TIME_ZONE
 
 CELERY_ENABLE_UTC = True
-
 
 CELERY_ACCEPT_CONTENT = [
     "json",
 ]
 
+CELERY_TASK_SERIALIZER = "json"
 
-CELERY_TASK_SERIALIZER = (
-    "json"
-)
-
-
-CELERY_RESULT_SERIALIZER = (
-    "json"
-)
-
+CELERY_RESULT_SERIALIZER = "json"
 
 CELERY_TASK_TRACK_STARTED = True
 
@@ -995,9 +861,7 @@ CELERY_TASK_TRACK_STARTED = True
 # CELERY EVENTS / MONITORING
 # ============================================================
 
-
 CELERY_WORKER_SEND_TASK_EVENTS = True
-
 
 CELERY_TASK_SEND_SENT_EVENT = True
 
@@ -1005,7 +869,6 @@ CELERY_TASK_SEND_SENT_EVENT = True
 # ============================================================
 # CELERY BEAT
 # ============================================================
-
 
 CELERY_BEAT_SCHEDULE = {
     "recover-stale-prediction-batches": {
@@ -1043,14 +906,12 @@ CELERY_BEAT_SCHEDULE = {
 # MACHINE LEARNING
 # ============================================================
 
-
 PREDICTAI_MODEL_PATH = (
     BASE_DIR
     / "artifacts"
     / "models"
     / "predictai_churn_v1.joblib"
 )
-
 
 PREDICTAI_MODEL_SOURCE = (
     config(
@@ -1066,48 +927,25 @@ PREDICTAI_MODEL_SOURCE = (
 # MLFLOW
 # ============================================================
 
-
 MLFLOW_TRACKING_URI = config(
     "MLFLOW_TRACKING_URI",
-    default=(
-        "http://127.0.0.1:5050"
-    ),
+    default="http://127.0.0.1:5050",
 )
-
 
 MLFLOW_EXPERIMENT_NAME = config(
     "MLFLOW_EXPERIMENT_NAME",
-    default=(
-        "PredictAI-Churn"
-    ),
+    default="PredictAI-Churn",
 )
 
-
-MLFLOW_REGISTERED_MODEL_NAME = (
-    config(
-        (
-            "MLFLOW_REGISTERED_"
-            "MODEL_NAME"
-        ),
-        default=(
-            "PredictAI-Churn-Model"
-        ),
-    )
+MLFLOW_REGISTERED_MODEL_NAME = config(
+    "MLFLOW_REGISTERED_MODEL_NAME",
+    default="PredictAI-Churn-Model",
 )
 
-
-MLFLOW_REGISTERED_MODEL_ALIAS = (
-    config(
-        (
-            "MLFLOW_REGISTERED_"
-            "MODEL_ALIAS"
-        ),
-        default=(
-            "champion"
-        ),
-    )
+MLFLOW_REGISTERED_MODEL_ALIAS = config(
+    "MLFLOW_REGISTERED_MODEL_ALIAS",
+    default="champion",
 )
-
 
 PREDICTAI_MLFLOW_MODEL_URI = config(
     "PREDICTAI_MLFLOW_MODEL_URI",
@@ -1118,16 +956,10 @@ PREDICTAI_MLFLOW_MODEL_URI = config(
     ),
 )
 
-
-PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL = (
-    config(
-        (
-            "PREDICTAI_MLFLOW_"
-            "FALLBACK_TO_LOCAL"
-        ),
-        default=True,
-        cast=bool,
-    )
+PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL = config(
+    "PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL",
+    default=True,
+    cast=bool,
 )
 
 
@@ -1135,28 +967,16 @@ PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL = (
 # MLOPS / RETRAINING
 # ============================================================
 
-
-PREDICTAI_RETRAIN_MAX_UPLOAD_MB = (
-    config(
-        (
-            "PREDICTAI_RETRAIN_"
-            "MAX_UPLOAD_MB"
-        ),
-        default=25,
-        cast=int,
-    )
+PREDICTAI_RETRAIN_MAX_UPLOAD_MB = config(
+    "PREDICTAI_RETRAIN_MAX_UPLOAD_MB",
+    default=25,
+    cast=int,
 )
 
-
-PREDICTAI_RETRAIN_MIN_ROWS = (
-    config(
-        (
-            "PREDICTAI_RETRAIN_"
-            "MIN_ROWS"
-        ),
-        default=100,
-        cast=int,
-    )
+PREDICTAI_RETRAIN_MIN_ROWS = config(
+    "PREDICTAI_RETRAIN_MIN_ROWS",
+    default=100,
+    cast=int,
 )
 
 
@@ -1164,16 +984,11 @@ PREDICTAI_RETRAIN_MIN_ROWS = (
 # AUTHENTIFICATION WEB
 # ============================================================
 
-
-LOGIN_URL = (
-    "accounts:login"
-)
-
+LOGIN_URL = "accounts:login"
 
 LOGIN_REDIRECT_URL = (
     "dashboard:dashboard"
 )
-
 
 LOGOUT_REDIRECT_URL = (
     "accounts:login"
@@ -1184,14 +999,11 @@ LOGOUT_REDIRECT_URL = (
 # PROMETHEUS
 # ============================================================
 
-
 PROMETHEUS_METRIC_NAMESPACE = (
     "predictai"
 )
 
-
 PROMETHEUS_EXPORT_MIGRATIONS = False
-
 
 PROMETHEUS_LATENCY_BUCKETS = (
     0.01,
@@ -1210,16 +1022,13 @@ PROMETHEUS_LATENCY_BUCKETS = (
     25.0,
     50.0,
     75.0,
-    float(
-        "inf"
-    ),
+    float("inf"),
 )
 
 
 # ============================================================
 # LOGGING
 # ============================================================
-
 
 LOG_LEVEL = (
     config(
@@ -1229,7 +1038,6 @@ LOG_LEVEL = (
     .strip()
     .upper()
 )
-
 
 LOGGING = {
     "version": 1,
@@ -1244,7 +1052,6 @@ LOGGING = {
                 "{name} "
                 "{message}"
             ),
-
             "style": "{",
         },
     },
@@ -1254,10 +1061,7 @@ LOGGING = {
             "class": (
                 "logging.StreamHandler"
             ),
-
-            "formatter": (
-                "verbose"
-            ),
+            "formatter": "verbose",
         },
     },
 
@@ -1265,10 +1069,7 @@ LOGGING = {
         "handlers": [
             "console",
         ],
-
-        "level": (
-            LOG_LEVEL
-        ),
+        "level": LOG_LEVEL,
     },
 
     "loggers": {
@@ -1276,11 +1077,7 @@ LOGGING = {
             "handlers": [
                 "console",
             ],
-
-            "level": (
-                "WARNING"
-            ),
-
+            "level": "WARNING",
             "propagate": False,
         },
 
@@ -1288,11 +1085,7 @@ LOGGING = {
             "handlers": [
                 "console",
             ],
-
-            "level": (
-                LOG_LEVEL
-            ),
-
+            "level": LOG_LEVEL,
             "propagate": False,
         },
 
@@ -1300,11 +1093,7 @@ LOGGING = {
             "handlers": [
                 "console",
             ],
-
-            "level": (
-                LOG_LEVEL
-            ),
-
+            "level": LOG_LEVEL,
             "propagate": False,
         },
     },
