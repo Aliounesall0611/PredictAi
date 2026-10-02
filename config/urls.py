@@ -8,6 +8,12 @@ from django.urls import (
     path,
 )
 
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
+
 from apps.accounts.api_views import (
     CurrentUserAPIView,
 )
@@ -24,7 +30,6 @@ from apps.core.health_views import (
 
 
 urlpatterns = [
-    
     # ======================================================
     # HEALTH CHECKS
     # ======================================================
@@ -40,7 +45,8 @@ urlpatterns = [
         health_ready_view,
         name="health_ready",
     ),
-    
+
+
     # ======================================================
     # ADMINISTRATION
     # ======================================================
@@ -61,6 +67,15 @@ urlpatterns = [
         name="api_root",
     ),
 
+
+    # ======================================================
+    # DOCUMENTATION JSON HISTORIQUE
+    # ======================================================
+    #
+    # Conservée pour compatibilité avec les tests
+    # et les consommateurs actuels.
+    # ======================================================
+
     path(
         "api/v1/docs/",
         APIDocumentationAPIView.as_view(),
@@ -69,7 +84,47 @@ urlpatterns = [
 
 
     # ======================================================
-    # API REST V1 - AUTHENTIFICATION
+    # PHASE 20
+    # OPENAPI
+    # ======================================================
+
+    path(
+        "api/v1/schema/",
+        SpectacularAPIView.as_view(),
+        name="api_schema",
+    ),
+
+
+    # ======================================================
+    # PHASE 20
+    # SWAGGER UI
+    # ======================================================
+
+    path(
+        "api/v1/swagger/",
+        SpectacularSwaggerView.as_view(
+            url_name="api_schema"
+        ),
+        name="api_swagger",
+    ),
+
+
+    # ======================================================
+    # PHASE 20
+    # REDOC
+    # ======================================================
+
+    path(
+        "api/v1/redoc/",
+        SpectacularRedocView.as_view(
+            url_name="api_schema"
+        ),
+        name="api_redoc",
+    ),
+
+
+    # ======================================================
+    # AUTHENTIFICATION API
     # ======================================================
 
     path(
@@ -81,7 +136,7 @@ urlpatterns = [
 
 
     # ======================================================
-    # API REST V1 - UTILISATEUR
+    # UTILISATEUR COURANT
     # ======================================================
 
     path(
@@ -92,7 +147,7 @@ urlpatterns = [
 
 
     # ======================================================
-    # API REST V1 - PREDICTAI
+    # API PRÉDICTIONS
     # ======================================================
 
     path(
@@ -101,11 +156,10 @@ urlpatterns = [
             "apps.predictions.api_urls"
         ),
     ),
-    
 
 
     # ======================================================
-    # INTERFACE WEB - COMPTES
+    # INTERFACE WEB - ACCOUNTS
     # ======================================================
 
     path(
@@ -129,7 +183,7 @@ urlpatterns = [
 
 
     # ======================================================
-    # INTERFACE WEB - DASHBOARD
+    # DASHBOARD
     # ======================================================
 
     path(
@@ -141,7 +195,7 @@ urlpatterns = [
 
 
     # ======================================================
-    # INTERFACE WEB - PRÉDICTIONS
+    # PRÉDICTIONS
     # ======================================================
 
     path(
@@ -153,8 +207,7 @@ urlpatterns = [
 
 
     # ======================================================
-    # INTERFACE WEB - NOTIFICATIONS / AUDIT
-    # PHASE 13
+    # NOTIFICATIONS / AUDIT
     # ======================================================
 
     path(
@@ -163,18 +216,20 @@ urlpatterns = [
             "apps.notifications.urls"
         ),
     ),
-    
+
+
     # ======================================================
-    # INTERFACE WEB - MLOPS
+    # MLOPS
     # ======================================================
 
     path(
         "",
-       include(
+        include(
             "apps.mlops.urls"
         ),
     ),
-    
+
+
     # ======================================================
     # MONITORING
     # ======================================================

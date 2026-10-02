@@ -14,6 +14,33 @@ from .api_serializers import (
     TokenLoginSerializer,
 )
 
+from drf_spectacular.types import (
+    OpenApiTypes,
+)
+from drf_spectacular.utils import (
+    extend_schema,
+)
+
+
+@extend_schema(
+    tags=[
+        "Authentification"
+    ],
+    summary=(
+        "Obtenir un token API"
+    ),
+    description=(
+        "Authentifie un utilisateur "
+        "avec son adresse e-mail et "
+        "son mot de passe puis retourne "
+        "un token PredictAI."
+    ),
+    request=TokenLoginSerializer,
+    responses={
+        200: OpenApiTypes.OBJECT,
+        400: OpenApiTypes.OBJECT,
+    },
+)
 
 # ============================================================
 # CRÉATION TOKEN
@@ -78,6 +105,21 @@ class TokenCreateAPIView(APIView):
         )
 
 
+
+@extend_schema(
+    tags=[
+        "Authentification"
+    ],
+    summary=(
+        "Révoquer le token API"
+    ),
+    request=None,
+    responses={
+        204: None,
+        401: OpenApiTypes.OBJECT,
+    },
+)
+
 # ============================================================
 # RÉVOCATION TOKEN
 # ============================================================
@@ -106,6 +148,20 @@ class TokenRevokeAPIView(APIView):
             ),
         )
 
+
+@extend_schema(
+    tags=[
+        "Compte"
+    ],
+    summary=(
+        "Utilisateur actuellement connecté"
+    ),
+    request=None,
+    responses={
+        200: CurrentUserSerializer,
+        401: OpenApiTypes.OBJECT,
+    },
+)
 
 # ============================================================
 # UTILISATEUR COURANT

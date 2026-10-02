@@ -49,6 +49,14 @@ from .models import (
     PredictionBatch,
 )
 
+from drf_spectacular.types import (
+    OpenApiTypes,
+)
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    extend_schema,
+)
+
 
 logger = logging.getLogger(
     __name__
@@ -140,7 +148,28 @@ def get_api_risk_level(
 # CRÉATION D'UNE PRÉDICTION
 # ============================================================
 
-
+@extend_schema(
+    tags=[
+        "Prédictions"
+    ],
+    summary=(
+        "Prédire le churn d'un client"
+    ),
+    description=(
+        "Exécute le modèle Machine Learning "
+        "PredictAI et sauvegarde la prédiction "
+        "pour l'utilisateur authentifié."
+    ),
+    request=(
+        ChurnPredictionInputSerializer
+    ),
+    responses={
+        201: PredictionResultSerializer,
+        400: OpenApiTypes.OBJECT,
+        401: OpenApiTypes.OBJECT,
+        503: OpenApiTypes.OBJECT,
+    },
+)
 class PredictionAPIView(APIView):
     """
     POST /api/v1/predict/
@@ -384,7 +413,54 @@ class PredictionAPIView(APIView):
 # HISTORIQUE DES PRÉDICTIONS
 # ============================================================
 
+@extend_schema(
+    tags=[
+        "Prédictions"
+    ],
+    summary=(
+        "Historique des prédictions"
+    ),
+    parameters=[
+        OpenApiParameter(
+            name="risk_level",
+            type=str,
+            enum=[
+                "low",
+                "medium",
+                "high",
+            ],
+            required=False,
+        ),
 
+        OpenApiParameter(
+            name="prediction",
+            type=int,
+            enum=[
+                0,
+                1,
+            ],
+            required=False,
+        ),
+
+        OpenApiParameter(
+            name="batch",
+            type=bool,
+            required=False,
+        ),
+
+        OpenApiParameter(
+            name="page",
+            type=int,
+            required=False,
+        ),
+
+        OpenApiParameter(
+            name="page_size",
+            type=int,
+            required=False,
+        ),
+    ],
+)
 class PredictionListAPIView(
     ListAPIView
 ):
@@ -550,7 +626,14 @@ class PredictionListAPIView(
 # DÉTAIL D'UNE PRÉDICTION
 # ============================================================
 
-
+@extend_schema(
+    tags=[
+        "Prédictions"
+    ],
+    summary=(
+        "Détail d'une prédiction"
+    ),
+)
 class PredictionDetailAPIView(
     RetrieveAPIView
 ):
@@ -587,7 +670,17 @@ class PredictionDetailAPIView(
 # STATISTIQUES PERSONNELLES
 # ============================================================
 
-
+@extend_schema(
+    tags=[
+        "Prédictions"
+    ],
+    summary=(
+        "Statistiques de l'utilisateur"
+    ),
+    responses={
+        200: OpenApiTypes.OBJECT,
+    },
+)
 class PredictionStatsAPIView(APIView):
     """
     GET /api/v1/stats/
@@ -892,7 +985,18 @@ class PredictionStatsAPIView(APIView):
 # INFORMATIONS DU MODÈLE ML
 # ============================================================
 
-
+@extend_schema(
+    tags=[
+        "Modèle"
+    ],
+    summary=(
+        "Informations sur le modèle ML"
+    ),
+    responses={
+        200: OpenApiTypes.OBJECT,
+        503: OpenApiTypes.OBJECT,
+    },
+)
 class ModelInfoAPIView(APIView):
     """
     GET /api/v1/model/

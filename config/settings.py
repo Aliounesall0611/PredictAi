@@ -5,7 +5,7 @@ from decouple import Csv, config
 
 
 # ============================================================
-# CHEMIN RACINE DU PROJET
+# BASE
 # ============================================================
 
 
@@ -15,11 +15,6 @@ BASE_DIR = (
     .parent
     .parent
 )
-
-
-# ============================================================
-# SÉCURITÉ DE BASE
-# ============================================================
 
 
 SECRET_KEY = config(
@@ -36,20 +31,13 @@ DEBUG = config(
 
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS",
-    default=(
-        "127.0.0.1,"
-        "localhost"
-    ),
+    default="127.0.0.1,localhost",
     cast=Csv(),
 )
 
 
 # ============================================================
-# ENVIRONNEMENT PREDICTAI
-# ============================================================
-#
-# development
-# production
+# ENVIRONNEMENT
 # ============================================================
 
 
@@ -127,14 +115,7 @@ X_FRAME_OPTIONS = (
 
 
 # ============================================================
-# ENDPOINTS INTERNES EXEMPTÉS DE REDIRECTION HTTPS
-# ============================================================
-#
-# Prometheus et les healthchecks communiquent
-# directement sur le réseau Docker en HTTP.
-#
-# Ils ne doivent donc pas être redirigés vers
-# HTTPS par SecurityMiddleware.
+# ENDPOINTS INTERNES
 # ============================================================
 
 
@@ -181,7 +162,7 @@ SECURE_HSTS_PRELOAD = config(
 
 
 # ============================================================
-# CSRF - ORIGINES DE CONFIANCE
+# CSRF
 # ============================================================
 
 
@@ -198,11 +179,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 
 # ============================================================
-# PROXY DE CONFIANCE
-# ============================================================
-#
-# À activer uniquement derrière un reverse proxy
-# que nous contrôlons.
+# REVERSE PROXY
 # ============================================================
 
 
@@ -226,7 +203,7 @@ if PREDICTAI_TRUST_PROXY_HEADERS:
 
 
 # ============================================================
-# APPLICATIONS DJANGO
+# APPLICATIONS
 # ============================================================
 
 
@@ -240,27 +217,18 @@ DJANGO_APPS = [
 ]
 
 
-# ============================================================
-# APPLICATIONS EXTERNES
-# ============================================================
-
-
 THIRD_PARTY_APPS = [
+    # Django REST Framework
     "rest_framework",
     "rest_framework.authtoken",
 
-    # --------------------------------------------------------
-    # PHASE 18
-    # Monitoring Django / Prometheus
-    # --------------------------------------------------------
-
+    # Monitoring
     "django_prometheus",
+
+    # Phase 20
+    # OpenAPI / Swagger / ReDoc
+    "drf_spectacular",
 ]
-
-
-# ============================================================
-# APPLICATIONS PREDICTAI
-# ============================================================
 
 
 LOCAL_APPS = [
@@ -270,27 +238,12 @@ LOCAL_APPS = [
     "apps.dashboard.apps.DashboardConfig",
     "apps.ml_engine.apps.MlEngineConfig",
 
-    # --------------------------------------------------------
-    # PHASE 13
-    # Notifications + AuditLog
-    # --------------------------------------------------------
-
     (
         "apps.notifications.apps."
         "NotificationsConfig"
     ),
 
-    # --------------------------------------------------------
-    # PHASE 14
-    # MLOps
-    # --------------------------------------------------------
-
     "apps.mlops.apps.MLOpsConfig",
-
-    # --------------------------------------------------------
-    # PHASE 18
-    # Observabilité
-    # --------------------------------------------------------
 
     (
         "apps.monitoring.apps."
@@ -307,7 +260,7 @@ INSTALLED_APPS = (
 
 
 # ============================================================
-# MODÈLE UTILISATEUR
+# UTILISATEUR
 # ============================================================
 
 
@@ -319,158 +272,86 @@ AUTH_USER_MODEL = (
 # ============================================================
 # MIDDLEWARES
 # ============================================================
-#
-# Important :
-#
-# PrometheusBeforeMiddleware
-#     doit être placé avant les autres.
-#
-# PrometheusAfterMiddleware
-#     doit être placé après les autres.
-# ============================================================
 
 
 MIDDLEWARE = [
-    # --------------------------------------------------------
-    # PROMETHEUS - AVANT
-    # --------------------------------------------------------
-
+    # Prometheus doit être premier.
     (
         "django_prometheus.middleware."
         "PrometheusBeforeMiddleware"
     ),
-
-    # --------------------------------------------------------
-    # SÉCURITÉ DJANGO
-    # --------------------------------------------------------
 
     (
         "django.middleware.security."
         "SecurityMiddleware"
     ),
 
-    # --------------------------------------------------------
-    # WHITENOISE
-    # PHASE 17
-    # --------------------------------------------------------
-
     (
         "whitenoise.middleware."
         "WhiteNoiseMiddleware"
     ),
-
-    # --------------------------------------------------------
-    # COMPRESSION HTTP
-    # --------------------------------------------------------
 
     (
         "django.middleware.gzip."
         "GZipMiddleware"
     ),
 
-    # --------------------------------------------------------
-    # HEADERS SÉCURITÉ PREDICTAI
-    # --------------------------------------------------------
-
     (
         "apps.core.security_middleware."
         "PredictAISecurityHeadersMiddleware"
     ),
-
-    # --------------------------------------------------------
-    # SESSIONS
-    # --------------------------------------------------------
 
     (
         "django.contrib.sessions.middleware."
         "SessionMiddleware"
     ),
 
-    # --------------------------------------------------------
-    # HTTP COMMUN
-    # --------------------------------------------------------
-
     (
         "django.middleware.common."
         "CommonMiddleware"
     ),
-
-    # --------------------------------------------------------
-    # CONDITIONAL GET / ETAG
-    # --------------------------------------------------------
 
     (
         "django.middleware.http."
         "ConditionalGetMiddleware"
     ),
 
-    # --------------------------------------------------------
-    # LIMITE DE TAILLE DES REQUÊTES
-    # --------------------------------------------------------
-
     (
         "apps.core.security_middleware."
         "RequestSizeLimitMiddleware"
     ),
-
-    # --------------------------------------------------------
-    # CSRF
-    # --------------------------------------------------------
 
     (
         "django.middleware.csrf."
         "CsrfViewMiddleware"
     ),
 
-    # --------------------------------------------------------
-    # AUTHENTIFICATION
-    # --------------------------------------------------------
-
     (
         "django.contrib.auth.middleware."
         "AuthenticationMiddleware"
     ),
-
-    # --------------------------------------------------------
-    # RATE LIMITING
-    # --------------------------------------------------------
 
     (
         "apps.core.security_middleware."
         "PredictAIRateLimitMiddleware"
     ),
 
-    # --------------------------------------------------------
-    # PROTECTION CACHE PAGES PRIVÉES
-    # --------------------------------------------------------
-
     (
         "apps.core.middleware."
         "PrivateNoCacheMiddleware"
     ),
-
-    # --------------------------------------------------------
-    # MESSAGES DJANGO
-    # --------------------------------------------------------
 
     (
         "django.contrib.messages.middleware."
         "MessageMiddleware"
     ),
 
-    # --------------------------------------------------------
-    # CLICKJACKING
-    # --------------------------------------------------------
-
     (
         "django.middleware.clickjacking."
         "XFrameOptionsMiddleware"
     ),
 
-    # --------------------------------------------------------
-    # PROMETHEUS - APRÈS
-    # --------------------------------------------------------
-
+    # Prometheus doit être dernier.
     (
         "django_prometheus.middleware."
         "PrometheusAfterMiddleware"
@@ -513,12 +394,10 @@ TEMPLATES = [
                     "django.template."
                     "context_processors.request"
                 ),
-
                 (
                     "django.contrib.auth."
                     "context_processors.auth"
                 ),
-
                 (
                     "django.contrib.messages."
                     "context_processors.messages"
@@ -530,7 +409,7 @@ TEMPLATES = [
 
 
 # ============================================================
-# SERVEUR WSGI
+# WSGI
 # ============================================================
 
 
@@ -540,17 +419,7 @@ WSGI_APPLICATION = (
 
 
 # ============================================================
-# BASE DE DONNÉES
 # POSTGRESQL + PROMETHEUS
-# ============================================================
-#
-# Le backend django-prometheus enveloppe
-# le backend PostgreSQL Django pour mesurer :
-#
-# - requêtes ;
-# - erreurs ;
-# - durées ;
-# - connexions.
 # ============================================================
 
 
@@ -587,10 +456,6 @@ DATABASES = {
             cast=int,
         ),
 
-        # ----------------------------------------------------
-        # CONNEXIONS PERSISTANTES
-        # ----------------------------------------------------
-
         "CONN_MAX_AGE": config(
             "POSTGRES_CONN_MAX_AGE",
             default=(
@@ -607,7 +472,7 @@ DATABASES = {
 
 
 # ============================================================
-# VALIDATION DES MOTS DE PASSE
+# MOTS DE PASSE
 # ============================================================
 
 
@@ -619,7 +484,6 @@ AUTH_PASSWORD_VALIDATORS = [
             "UserAttributeSimilarityValidator"
         ),
     },
-
     {
         "NAME": (
             "django.contrib.auth."
@@ -627,7 +491,6 @@ AUTH_PASSWORD_VALIDATORS = [
             "MinimumLengthValidator"
         ),
     },
-
     {
         "NAME": (
             "django.contrib.auth."
@@ -635,7 +498,6 @@ AUTH_PASSWORD_VALIDATORS = [
             "CommonPasswordValidator"
         ),
     },
-
     {
         "NAME": (
             "django.contrib.auth."
@@ -668,7 +530,7 @@ USE_TZ = True
 
 
 # ============================================================
-# FICHIERS STATIQUES
+# STATIC
 # ============================================================
 
 
@@ -690,26 +552,17 @@ STATIC_ROOT = (
 
 
 # ============================================================
-# WHITENOISE / STORAGE
-# PHASE 17
+# STORAGE / WHITENOISE
 # ============================================================
 
 
 STORAGES = {
-    # --------------------------------------------------------
-    # MÉDIAS
-    # --------------------------------------------------------
-
     "default": {
         "BACKEND": (
             "django.core.files.storage."
             "FileSystemStorage"
         ),
     },
-
-    # --------------------------------------------------------
-    # STATIC
-    # --------------------------------------------------------
 
     "staticfiles": {
         "BACKEND": (
@@ -721,7 +574,7 @@ STORAGES = {
 
 
 # ============================================================
-# FICHIERS UTILISATEURS
+# MEDIA
 # ============================================================
 
 
@@ -737,7 +590,7 @@ MEDIA_ROOT = (
 
 
 # ============================================================
-# PROTECTION DES UPLOADS
+# UPLOADS / REQUEST SIZE
 # ============================================================
 
 
@@ -814,18 +667,78 @@ REST_FRAMEWORK = {
     ],
 
     # --------------------------------------------------------
-    # EXCEPTIONS
+    # EXCEPTIONS PREDICTAI
     # --------------------------------------------------------
 
     "EXCEPTION_HANDLER": (
         "apps.core.api_exceptions."
         "predictai_exception_handler"
     ),
+
+    # --------------------------------------------------------
+    # PHASE 20
+    # OPENAPI
+    # --------------------------------------------------------
+
+    "DEFAULT_SCHEMA_CLASS": (
+        "drf_spectacular.openapi."
+        "AutoSchema"
+    ),
 }
 
 
 # ============================================================
-# CLÉ PRIMAIRE PAR DÉFAUT
+# PHASE 20
+# OPENAPI / SWAGGER / REDOC
+# ============================================================
+
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": (
+        "PredictAI REST API"
+    ),
+
+    "DESCRIPTION": (
+        "API REST de PredictAI pour "
+        "l'authentification, la prédiction "
+        "du churn client, la consultation "
+        "de l'historique, les statistiques "
+        "et les informations du modèle."
+    ),
+
+    "VERSION": (
+        "1.0.0"
+    ),
+
+    "SERVE_INCLUDE_SCHEMA": False,
+
+    "COMPONENT_SPLIT_REQUEST": True,
+
+    "SCHEMA_PATH_PREFIX": (
+        r"/api/v1"
+    ),
+
+    "SORT_OPERATIONS": True,
+
+    "SERVE_PERMISSIONS": [
+        (
+            "rest_framework.permissions."
+            "AllowAny"
+        ),
+    ],
+
+    "SERVE_AUTHENTICATION": [],
+
+    "CONTACT": {
+        "name": (
+            "PredictAI"
+        ),
+    },
+}
+
+
+# ============================================================
+# DEFAULT PRIMARY KEY
 # ============================================================
 
 
@@ -852,14 +765,6 @@ REDIS_PORT = config(
 )
 
 
-# ------------------------------------------------------------
-# Redis DB 0 :
-#
-# - Celery broker ;
-# - Celery results.
-# ------------------------------------------------------------
-
-
 REDIS_URL = (
     f"redis://"
     f"{REDIS_HOST}:"
@@ -868,19 +773,7 @@ REDIS_URL = (
 
 
 # ============================================================
-# CACHE DJANGO + PROMETHEUS
-# ============================================================
-#
-# Développement :
-#
-# PREDICTAI_CACHE_BACKEND=locmem
-#
-# Docker / production :
-#
-# PREDICTAI_CACHE_BACKEND=redis
-#
-# Redis DB 1 est volontairement séparée
-# de Celery DB 0.
+# CACHE
 # ============================================================
 
 
@@ -968,50 +861,25 @@ PREDICTAI_RATE_LIMIT_ENABLED = (
 
 
 PREDICTAI_RATE_LIMITS = {
-    # --------------------------------------------------------
-    # LOGIN
-    # 10 tentatives / minute
-    # --------------------------------------------------------
-
     "accounts:login": {
         "limit": 10,
         "window": 60,
     },
-
-    # --------------------------------------------------------
-    # INSCRIPTION
-    # 5 / heure
-    # --------------------------------------------------------
 
     "accounts:register": {
         "limit": 5,
         "window": 3600,
     },
 
-    # --------------------------------------------------------
-    # PRÉDICTION
-    # 60 / minute
-    # --------------------------------------------------------
-
     "predictions:predict": {
         "limit": 60,
         "window": 60,
     },
 
-    # --------------------------------------------------------
-    # BATCH
-    # 12 / 5 minutes
-    # --------------------------------------------------------
-
     "predictions:batch": {
         "limit": 12,
         "window": 300,
     },
-
-    # --------------------------------------------------------
-    # RETRAINING
-    # 5 / heure
-    # --------------------------------------------------------
 
     "mlops:retrain": {
         "limit": 5,
@@ -1124,18 +992,7 @@ CELERY_TASK_TRACK_STARTED = True
 
 
 # ============================================================
-# CELERY EVENTS
-# PHASE 18
-# ============================================================
-#
-# Requis par celery-exporter pour observer :
-#
-# - workers ;
-# - tasks sent ;
-# - tasks received ;
-# - success ;
-# - failure ;
-# - runtime.
+# CELERY EVENTS / MONITORING
 # ============================================================
 
 
@@ -1151,10 +1008,6 @@ CELERY_TASK_SEND_SENT_EVENT = True
 
 
 CELERY_BEAT_SCHEDULE = {
-    # --------------------------------------------------------
-    # RÉCUPÉRATION DES BATCHS BLOQUÉS
-    # --------------------------------------------------------
-
     "recover-stale-prediction-batches": {
         "task": (
             "predictions."
@@ -1167,10 +1020,6 @@ CELERY_BEAT_SCHEDULE = {
             "stale_minutes": 10,
         },
     },
-
-    # --------------------------------------------------------
-    # NETTOYAGE DES ANCIENS CSV
-    # --------------------------------------------------------
 
     "cleanup-old-prediction-batch-files": {
         "task": (
@@ -1191,13 +1040,8 @@ CELERY_BEAT_SCHEDULE = {
 
 
 # ============================================================
-# PREDICTAI - MACHINE LEARNING
+# MACHINE LEARNING
 # ============================================================
-
-
-# ------------------------------------------------------------
-# MODÈLE LOCAL
-# ------------------------------------------------------------
 
 
 PREDICTAI_MODEL_PATH = (
@@ -1206,15 +1050,6 @@ PREDICTAI_MODEL_PATH = (
     / "models"
     / "predictai_churn_v1.joblib"
 )
-
-
-# ============================================================
-# SOURCE ACTIVE DU MODÈLE
-# ============================================================
-#
-# local
-# mlflow
-# ============================================================
 
 
 PREDICTAI_MODEL_SOURCE = (
@@ -1326,7 +1161,7 @@ PREDICTAI_RETRAIN_MIN_ROWS = (
 
 
 # ============================================================
-# AUTHENTIFICATION
+# AUTHENTIFICATION WEB
 # ============================================================
 
 
@@ -1346,17 +1181,7 @@ LOGOUT_REDIRECT_URL = (
 
 
 # ============================================================
-# PROMETHEUS / DJANGO-PROMETHEUS
-# PHASE 18
-# ============================================================
-#
-# Ce namespace transforme par exemple :
-#
-# django_http_requests_total...
-#
-# en :
-#
-# predictai_django_http_requests_total...
+# PROMETHEUS
 # ============================================================
 
 
@@ -1365,17 +1190,7 @@ PROMETHEUS_METRIC_NAMESPACE = (
 )
 
 
-# ------------------------------------------------------------
-# MÉTRIQUES DES MIGRATIONS
-# ------------------------------------------------------------
-
-
 PROMETHEUS_EXPORT_MIGRATIONS = False
-
-
-# ------------------------------------------------------------
-# HISTOGRAMMES DE LATENCE HTTP
-# ------------------------------------------------------------
 
 
 PROMETHEUS_LATENCY_BUCKETS = (
@@ -1404,13 +1219,6 @@ PROMETHEUS_LATENCY_BUCKETS = (
 # ============================================================
 # LOGGING
 # ============================================================
-#
-# Les logs console sont récupérés en Docker
-# par Grafana Alloy puis envoyés vers Loki.
-#
-# On privilégie donc stdout/stderr plutôt
-# qu'un fichier local.
-# ============================================================
 
 
 LOG_LEVEL = (
@@ -1428,10 +1236,6 @@ LOGGING = {
 
     "disable_existing_loggers": False,
 
-    # --------------------------------------------------------
-    # FORMATTERS
-    # --------------------------------------------------------
-
     "formatters": {
         "verbose": {
             "format": (
@@ -1445,10 +1249,6 @@ LOGGING = {
         },
     },
 
-    # --------------------------------------------------------
-    # HANDLERS
-    # --------------------------------------------------------
-
     "handlers": {
         "console": {
             "class": (
@@ -1461,10 +1261,6 @@ LOGGING = {
         },
     },
 
-    # --------------------------------------------------------
-    # LOGGER RACINE
-    # --------------------------------------------------------
-
     "root": {
         "handlers": [
             "console",
@@ -1475,15 +1271,7 @@ LOGGING = {
         ),
     },
 
-    # --------------------------------------------------------
-    # LOGGERS SPÉCIFIQUES
-    # --------------------------------------------------------
-
     "loggers": {
-        # ----------------------------------------------------
-        # SÉCURITÉ DJANGO
-        # ----------------------------------------------------
-
         "django.security": {
             "handlers": [
                 "console",
@@ -1496,10 +1284,6 @@ LOGGING = {
             "propagate": False,
         },
 
-        # ----------------------------------------------------
-        # APPLICATIONS PREDICTAI
-        # ----------------------------------------------------
-
         "apps": {
             "handlers": [
                 "console",
@@ -1511,10 +1295,6 @@ LOGGING = {
 
             "propagate": False,
         },
-
-        # ----------------------------------------------------
-        # CELERY
-        # ----------------------------------------------------
 
         "celery": {
             "handlers": [
