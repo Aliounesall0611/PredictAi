@@ -1,0 +1,222 @@
+groups:
+
+  - name: predictai-availability
+
+    rules:
+
+      # ======================================================
+      # DJANGO DOWN
+      # ======================================================
+
+      - alert: PredictAIDjangoDown
+
+        expr: |
+          up{job="predictai-django"} == 0
+
+        for: 1m
+
+        labels:
+
+          severity: critical
+
+        annotations:
+
+          summary: PredictAI Django indisponible
+
+          description: >
+            Prometheus ne parvient plus à récupérer
+            les métriques de Django depuis plus
+            d'une minute.
+
+
+      # ======================================================
+      # POSTGRESQL
+      # ======================================================
+
+      - alert: PredictAIPostgreSQLDown
+
+        expr: |
+          up{job="postgres"} == 0
+
+        for: 1m
+
+        labels:
+
+          severity: critical
+
+        annotations:
+
+          summary: PostgreSQL exporter indisponible
+
+          description: >
+            Le monitoring PostgreSQL PredictAI
+            n'est plus accessible.
+
+
+      # ======================================================
+      # REDIS
+      # ======================================================
+
+      - alert: PredictAIRedisDown
+
+        expr: |
+          up{job="redis"} == 0
+
+        for: 1m
+
+        labels:
+
+          severity: critical
+
+        annotations:
+
+          summary: Redis exporter indisponible
+
+          description: >
+            Le monitoring Redis PredictAI
+            n'est plus accessible.
+
+
+      # ======================================================
+      # CELERY
+      # ======================================================
+
+      - alert: PredictAICeleryWorkerDown
+
+        expr: |
+          up{job="celery"} == 0
+          or absent(celery_worker_up)
+          or sum(celery_worker_up) < 1
+
+        for: 2m
+
+        labels:
+
+          severity: critical
+
+        annotations:
+
+          summary: Aucun worker Celery actif
+
+          description: >
+            Aucun worker Celery PredictAI
+            n'est actuellement détecté.
+
+
+  # ==========================================================
+  # QUALITÉ DU SERVICE
+  # ==========================================================
+
+  - name: predictai-service-quality
+
+    rules:
+
+      # ======================================================
+      # HTTP 5XX
+      # ======================================================
+
+      - alert: PredictAIHighHTTP5xxRate
+
+        expr: |
+          sum(
+            rate(
+              predictai_django_http_responses_total_by_status_total{
+                status=~"5.."
+              }[5m]
+            )
+          ) > 0.10
+
+        for: 5m
+
+        labels:
+
+          severity: warning
+
+        annotations:
+
+          summary: Taux d'erreurs HTTP 5xx élevé
+
+          description: >
+            PredictAI retourne un nombre
+            inhabituellement élevé d'erreurs 5xx.
+
+
+      # ======================================================
+      # LATENCE P95
+      # ======================================================
+
+      - alert: PredictAIHighLatency
+
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(
+                predictai_django_http_requests_latency_including_middlewares_seconds_bucket[5m]
+              )
+            )
+          ) > 2
+
+        for: 5m
+
+        labels:
+
+          severity: warning
+
+        annotations:
+
+          summary: Latence HTTP élevée
+
+          description: >
+            La latence P95 de PredictAI
+            dépasse 2 secondes depuis 5 minutes.
+
+
+      # ======================================================
+      # CELERY FAILED
+      # ======================================================
+
+      - alert: PredictAICeleryTaskFailures
+
+        expr: |
+          increase(
+            celery_task_failed_total[10m]
+          ) > 0
+
+        for: 1m
+
+        labels:
+
+          severity: warning
+
+        annotations:
+
+          summary: Une tâche Celery a échoué
+
+          description: >
+            Au moins une tâche Celery PredictAI
+            a échoué durant les dix dernières minutes.
+
+
+      # ======================================================
+      # BUSINESS METRICS
+      # ======================================================
+
+      - alert: PredictAIBusinessMetricsUnavailable
+
+        expr: |
+          predictai_business_metrics_collection_success == 0
+
+        for: 2m
+
+        labels:
+
+          severity: warning
+
+        annotations:
+
+          summary: Métriques métier indisponibles
+
+          description: >
+            PredictAI ne parvient plus à calculer
+            ses métriques métier PostgreSQL.

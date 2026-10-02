@@ -1,0 +1,1069 @@
+{% extends "base.html" %}
+
+{% block title %}
+Résultat du lot | PredictAI
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- ================================================== -->
+    <!-- ACTIONS -->
+    <!-- ================================================== -->
+
+    <div
+        class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-4"
+    >
+        <a
+            href="{% url 'predictions:batch' %}"
+            class="btn btn-outline-secondary align-self-start"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Retour aux imports
+        </a>
+
+        {% if batch.status == "completed" and batch.successful_rows %}
+
+        <a
+            href="{% url 'predictions:batch_download' batch.pk %}"
+            class="btn btn-success align-self-start"
+        >
+            <i class="bi bi-download me-1"></i>
+            Télécharger les résultats CSV
+        </a>
+
+        {% endif %}
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- EN-TÊTE -->
+    <!-- ================================================== -->
+
+    <div
+        class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4"
+    >
+        <div>
+            <p class="text-primary fw-semibold small mb-1">
+                RÉSULTAT DU LOT
+            </p>
+
+            <h1 class="h3 fw-bold mb-1">
+                {{ batch.original_filename }}
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Importé le
+                {{ batch.created_at|date:"d/m/Y à H:i" }}
+            </p>
+        </div>
+
+        <div>
+            <span
+                id="batch-status-badge"
+                class="badge {{ batch.status_badge_class }} px-3 py-2"
+            >
+                {{ batch.get_status_display }}
+            </span>
+        </div>
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- SUIVI TEMPS RÉEL -->
+    <!-- ================================================== -->
+
+    {% if batch.status == "pending" or batch.status == "processing" %}
+
+    <div
+        id="batch-status-monitor"
+        class="card border-0 shadow-sm mb-4"
+        data-status-url="{% url 'predictions:batch_status' batch.pk %}"
+    >
+        <div class="card-body p-4">
+
+            <div
+                class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3"
+            >
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <div
+                            class="spinner-border spinner-border-sm text-primary"
+                            role="status"
+                            aria-hidden="true"
+                        ></div>
+
+                        <h2 class="h6 fw-semibold mb-0">
+                            Traitement en cours
+                        </h2>
+                    </div>
+
+                    <p
+                        id="batch-status-message"
+                        class="text-secondary small mb-0"
+                    >
+                        {% if batch.status == "pending" %}
+                            Le lot attend sa prise en charge par le worker Celery.
+                        {% else %}
+                            PredictAI analyse actuellement les clients du fichier.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="text-md-end">
+                    <strong
+                        id="batch-progress-label"
+                        class="fs-5"
+                    >
+                        {{ batch.progress_percent|floatformat:1 }}%
+                    </strong>
+                </div>
+            </div>
+
+            <div
+                class="progress mb-3"
+                style="height: 12px;"
+                role="progressbar"
+                aria-label="Progression du traitement"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="{{ batch.progress_percent }}"
+            >
+                <div
+                    id="batch-progress-bar"
+                    class="progress-bar progress-bar-striped progress-bar-animated"
+                    style="width: {{ batch.progress_percent }}%;"
+                ></div>
+            </div>
+
+            <div
+                class="d-flex flex-wrap justify-content-between gap-2 small text-secondary"
+            >
+                <span>
+                    <strong id="batch-processed-rows">
+                        {{ batch.processed_rows }}
+                    </strong>
+                    /
+                    <strong id="batch-progress-total">
+                        {{ batch.total_rows }}
+                    </strong>
+                    ligne(s) traitée(s)
+                </span>
+
+                <span>
+                    <span class="text-success">
+                        <i class="bi bi-check-circle me-1"></i>
+                        <strong id="batch-progress-success">
+                            {{ batch.successful_rows }}
+                        </strong>
+                        réussie(s)
+                    </span>
+
+                    <span class="mx-2">·</span>
+
+                    <span class="text-danger">
+                        <i class="bi bi-x-circle me-1"></i>
+                        <strong id="batch-progress-failed">
+                            {{ batch.failed_rows }}
+                        </strong>
+                        erreur(s)
+                    </span>
+                </span>
+            </div>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- KPI -->
+    <!-- ================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between">
+
+                        <div>
+                            <p class="text-secondary small mb-1">
+                                Clients
+                            </p>
+
+                            <div
+                                id="batch-total-rows"
+                                class="h2 fw-bold mb-0"
+                            >
+                                {{ batch.total_rows }}
+                            </div>
+                        </div>
+
+                        <i
+                            class="bi bi-people fs-3 text-primary"
+                        ></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-1">
+                        Analysés
+                    </p>
+
+                    <div
+                        id="batch-successful-rows"
+                        class="h2 fw-bold text-success mb-0"
+                    >
+                        {{ batch.successful_rows }}
+                    </div>
+
+                    <small class="text-secondary">
+                        <span id="batch-success-rate">
+                            {{ batch.success_rate }}
+                        </span>% du fichier
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-1">
+                        Départs probables
+                    </p>
+
+                    <div
+                        id="batch-churn-count"
+                        class="h2 fw-bold text-danger mb-0"
+                    >
+                        {{ batch.churn_count }}
+                    </div>
+
+                    <small class="text-secondary">
+                        <span id="batch-no-churn-count">
+                            {{ batch.no_churn_count }}
+                        </span>
+                        susceptible(s) de rester
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-1">
+                        Taux de churn
+                    </p>
+
+                    <div class="h2 fw-bold mb-0">
+                        <span id="batch-churn-rate">
+                            {{ batch.churn_rate }}
+                        </span>%
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- ERREURS -->
+    <!-- ================================================== -->
+
+    {% if batch.status == "failed" or batch.failed_rows %}
+
+    <div
+        class="alert {% if batch.status == 'failed' %}alert-danger{% else %}alert-warning{% endif %}"
+    >
+        <div class="d-flex gap-2">
+
+            <i
+                class="bi bi-exclamation-triangle-fill"
+            ></i>
+
+            <div class="flex-grow-1">
+
+                {% if batch.status == "failed" %}
+
+                <strong>
+                    Le traitement du lot a échoué.
+                </strong>
+
+                {% else %}
+
+                <strong>
+                    {{ batch.failed_rows }}
+                    ligne(s) n'ont pas pu être traitées.
+                </strong>
+
+                {% endif %}
+
+                {% if batch.error_message %}
+
+                <details class="mt-2">
+
+                    <summary class="fw-medium">
+                        Voir les erreurs
+                    </summary>
+
+                    <pre
+                        class="small mt-3 mb-0 text-wrap"
+                    >{{ batch.error_message }}</pre>
+
+                </details>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- DISTRIBUTION DU RISQUE -->
+    <!-- ================================================== -->
+
+    {% if batch.successful_rows %}
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h2 class="h5 fw-semibold mb-1">
+                Distribution du risque
+            </h2>
+
+            <p class="text-secondary small mb-4">
+                Répartition des clients analysés
+                selon leur niveau de risque.
+            </p>
+
+
+            <!-- RISQUE FAIBLE -->
+
+            <div class="mb-4">
+
+                <div
+                    class="d-flex justify-content-between mb-2"
+                >
+                    <span>
+                        <i
+                            class="bi bi-circle-fill text-success small me-2"
+                        ></i>
+                        Risque faible
+                    </span>
+
+                    <strong>
+                        {{ batch.low_risk_count }}
+                        ·
+                        {{ batch.low_risk_percent }}%
+                    </strong>
+                </div>
+
+                <div
+                    class="progress"
+                    style="height: 10px;"
+                >
+                    <div
+                        class="progress-bar bg-success"
+                        style="width: {{ batch.low_risk_percent }}%;"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <!-- RISQUE MODÉRÉ -->
+
+            <div class="mb-4">
+
+                <div
+                    class="d-flex justify-content-between mb-2"
+                >
+                    <span>
+                        <i
+                            class="bi bi-circle-fill text-warning small me-2"
+                        ></i>
+                        Risque modéré
+                    </span>
+
+                    <strong>
+                        {{ batch.medium_risk_count }}
+                        ·
+                        {{ batch.medium_risk_percent }}%
+                    </strong>
+                </div>
+
+                <div
+                    class="progress"
+                    style="height: 10px;"
+                >
+                    <div
+                        class="progress-bar bg-warning"
+                        style="width: {{ batch.medium_risk_percent }}%;"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <!-- RISQUE ÉLEVÉ -->
+
+            <div>
+
+                <div
+                    class="d-flex justify-content-between mb-2"
+                >
+                    <span>
+                        <i
+                            class="bi bi-circle-fill text-danger small me-2"
+                        ></i>
+                        Risque élevé
+                    </span>
+
+                    <strong>
+                        {{ batch.high_risk_count }}
+                        ·
+                        {{ batch.high_risk_percent }}%
+                    </strong>
+                </div>
+
+                <div
+                    class="progress"
+                    style="height: 10px;"
+                >
+                    <div
+                        class="progress-bar bg-danger"
+                        style="width: {{ batch.high_risk_percent }}%;"
+                    ></div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- PRÉDICTIONS -->
+    <!-- ================================================== -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 p-4">
+
+            <div
+                class="d-flex justify-content-between align-items-center"
+            >
+
+                <div>
+                    <h2 class="h5 fw-semibold mb-1">
+                        Prédictions obtenues
+                    </h2>
+
+                    <p class="text-secondary small mb-0">
+                        25 résultats maximum par page.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table
+                class="table table-hover align-middle mb-0"
+            >
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th class="ps-4">
+                            #
+                        </th>
+
+                        <th>
+                            Décision
+                        </th>
+
+                        <th>
+                            Probabilité
+                        </th>
+
+                        <th>
+                            Risque
+                        </th>
+
+                        <th class="text-end pe-4">
+                            Détail
+                        </th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for prediction in predictions %}
+
+                    <tr>
+
+                        <td class="ps-4">
+                            {{ forloop.counter }}
+                        </td>
+
+                        <td>
+                            <span
+                                class="badge {{ prediction.prediction_badge_class }}"
+                            >
+                                {{ prediction.prediction_display_fr }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ prediction.probability_percent }}%
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span
+                                class="badge {{ prediction.risk_badge_class }}"
+                            >
+                                {{ prediction.get_risk_level_display }}
+                            </span>
+                        </td>
+
+                        <td class="text-end pe-4">
+
+                            <a
+                                href="{% url 'predictions:detail' prediction.pk %}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                <i
+                                    class="bi bi-eye me-1"
+                                ></i>
+                                Voir
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="5"
+                            class="text-center py-5 text-secondary"
+                        >
+
+                            {% if batch.status == "pending" or batch.status == "processing" %}
+
+                            <div
+                                class="spinner-border text-primary"
+                                role="status"
+                            >
+                                <span class="visually-hidden">
+                                    Traitement...
+                                </span>
+                            </div>
+
+                            <p class="mt-3 mb-0">
+                                Le traitement est en cours.
+                            </p>
+
+                            {% else %}
+
+                            <i
+                                class="bi bi-inbox fs-1"
+                            ></i>
+
+                            <p class="mt-3 mb-0">
+                                Aucune prédiction valide.
+                            </p>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- ================================================== -->
+        <!-- PAGINATION -->
+        <!-- ================================================== -->
+
+        {% if predictions.paginator.num_pages > 1 %}
+
+        <div
+            class="card-footer bg-white border-0 py-3"
+        >
+
+            <nav
+                aria-label="Pagination des prédictions"
+            >
+
+                <ul
+                    class="pagination justify-content-center mb-0"
+                >
+
+                    {% if predictions.has_previous %}
+
+                    <li class="page-item">
+
+                        <a
+                            class="page-link"
+                            href="?page={{ predictions.previous_page_number }}"
+                        >
+                            <i
+                                class="bi bi-chevron-left me-1"
+                            ></i>
+                            Précédent
+                        </a>
+
+                    </li>
+
+                    {% endif %}
+
+
+                    <li class="page-item disabled">
+
+                        <span class="page-link">
+                            Page
+                            {{ predictions.number }}
+                            /
+                            {{ predictions.paginator.num_pages }}
+                        </span>
+
+                    </li>
+
+
+                    {% if predictions.has_next %}
+
+                    <li class="page-item">
+
+                        <a
+                            class="page-link"
+                            href="?page={{ predictions.next_page_number }}"
+                        >
+                            Suivant
+                            <i
+                                class="bi bi-chevron-right ms-1"
+                            ></i>
+                        </a>
+
+                    </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ====================================================== -->
+<!-- POLLING TEMPS RÉEL -->
+<!-- ====================================================== -->
+
+<script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+        const monitor = document.getElementById(
+            "batch-status-monitor"
+        );
+
+        /*
+         * Si le Batch était déjà terminé au moment
+         * du rendu Django, aucun polling n'est
+         * nécessaire.
+         */
+        if (!monitor) {
+            return;
+        }
+
+        const statusUrl =
+            monitor.dataset.statusUrl;
+
+        const statusBadge =
+            document.getElementById(
+                "batch-status-badge"
+            );
+
+        const statusMessage =
+            document.getElementById(
+                "batch-status-message"
+            );
+
+        const progressBar =
+            document.getElementById(
+                "batch-progress-bar"
+            );
+
+        const progressLabel =
+            document.getElementById(
+                "batch-progress-label"
+            );
+
+        const processedRows =
+            document.getElementById(
+                "batch-processed-rows"
+            );
+
+        const progressTotal =
+            document.getElementById(
+                "batch-progress-total"
+            );
+
+        const progressSuccess =
+            document.getElementById(
+                "batch-progress-success"
+            );
+
+        const progressFailed =
+            document.getElementById(
+                "batch-progress-failed"
+            );
+
+        const totalRows =
+            document.getElementById(
+                "batch-total-rows"
+            );
+
+        const successfulRows =
+            document.getElementById(
+                "batch-successful-rows"
+            );
+
+        const successRate =
+            document.getElementById(
+                "batch-success-rate"
+            );
+
+        const churnCount =
+            document.getElementById(
+                "batch-churn-count"
+            );
+
+        const noChurnCount =
+            document.getElementById(
+                "batch-no-churn-count"
+            );
+
+        const churnRate =
+            document.getElementById(
+                "batch-churn-rate"
+            );
+
+
+        function formatPercent(value) {
+            const number = Number(value);
+
+            if (!Number.isFinite(number)) {
+                return "0,0";
+            }
+
+            return number.toLocaleString(
+                "fr-FR",
+                {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                }
+            );
+        }
+
+
+        function updateStatusMessage(status) {
+            if (!statusMessage) {
+                return;
+            }
+
+            if (status === "pending") {
+                statusMessage.textContent =
+                    "Le lot attend sa prise en charge par le worker Celery.";
+
+                return;
+            }
+
+            if (status === "processing") {
+                statusMessage.textContent =
+                    "PredictAI analyse actuellement les clients du fichier.";
+
+                return;
+            }
+
+            if (status === "completed") {
+                statusMessage.textContent =
+                    "Le traitement est terminé.";
+
+                return;
+            }
+
+            if (status === "failed") {
+                statusMessage.textContent =
+                    "Le traitement du lot a échoué.";
+            }
+        }
+
+
+        function updateInterface(data) {
+            if (statusBadge) {
+                statusBadge.className =
+                    "badge "
+                    + data.status_badge_class
+                    + " px-3 py-2";
+
+                statusBadge.textContent =
+                    data.status_label;
+            }
+
+            updateStatusMessage(
+                data.status
+            );
+
+            const progress = Math.min(
+                100,
+                Math.max(
+                    0,
+                    Number(
+                        data.progress_percent
+                    ) || 0
+                )
+            );
+
+            if (progressBar) {
+                progressBar.style.width =
+                    progress + "%";
+
+                progressBar.setAttribute(
+                    "aria-valuenow",
+                    progress
+                );
+            }
+
+            if (progressLabel) {
+                progressLabel.textContent =
+                    formatPercent(
+                        progress
+                    )
+                    + "%";
+            }
+
+            if (processedRows) {
+                processedRows.textContent =
+                    data.processed_rows;
+            }
+
+            if (progressTotal) {
+                progressTotal.textContent =
+                    data.total_rows;
+            }
+
+            if (progressSuccess) {
+                progressSuccess.textContent =
+                    data.successful_rows;
+            }
+
+            if (progressFailed) {
+                progressFailed.textContent =
+                    data.failed_rows;
+            }
+
+            if (totalRows) {
+                totalRows.textContent =
+                    data.total_rows;
+            }
+
+            if (successfulRows) {
+                successfulRows.textContent =
+                    data.successful_rows;
+            }
+
+            if (successRate) {
+                successRate.textContent =
+                    formatPercent(
+                        data.success_rate
+                    );
+            }
+
+            if (churnCount) {
+                churnCount.textContent =
+                    data.churn_count;
+            }
+
+            if (noChurnCount) {
+                noChurnCount.textContent =
+                    data.no_churn_count;
+            }
+
+            if (churnRate) {
+                churnRate.textContent =
+                    formatPercent(
+                        data.churn_rate
+                    );
+            }
+        }
+
+
+        async function pollBatchStatus() {
+            try {
+                const response = await fetch(
+                    statusUrl,
+                    {
+                        method: "GET",
+                        credentials: "same-origin",
+                        cache: "no-store",
+                        headers: {
+                            "Accept": "application/json",
+                        },
+                    }
+                );
+
+                const contentType =
+                    response.headers.get(
+                        "content-type"
+                    ) || "";
+
+                if (
+                    !response.ok
+                    || !contentType.includes(
+                        "application/json"
+                    )
+                ) {
+                    throw new Error(
+                        "Réponse de statut invalide."
+                    );
+                }
+
+                const data =
+                    await response.json();
+
+                updateInterface(
+                    data
+                );
+
+                /*
+                 * Lorsque Celery termine, on recharge
+                 * une seule fois la page afin que
+                 * Django affiche :
+                 *
+                 * - les prédictions,
+                 * - les erreurs,
+                 * - la distribution du risque,
+                 * - le bouton CSV.
+                 */
+                if (data.is_finished) {
+                    window.setTimeout(
+                        function () {
+                            window.location.reload();
+                        },
+                        500
+                    );
+
+                    return;
+                }
+
+            } catch (error) {
+                console.error(
+                    "Impossible de récupérer "
+                    + "le statut du Batch.",
+                    error
+                );
+
+                if (statusMessage) {
+                    statusMessage.textContent =
+                        "Impossible d'actualiser "
+                        + "temporairement l'état "
+                        + "du traitement.";
+                }
+            }
+
+            /*
+             * On utilise setTimeout plutôt que
+             * setInterval afin d'éviter que deux
+             * requêtes se chevauchent.
+             */
+            window.setTimeout(
+                pollBatchStatus,
+                1000
+            );
+        }
+
+
+        /*
+         * Premier contrôle rapidement après
+         * le chargement de la page.
+         */
+        window.setTimeout(
+            pollBatchStatus,
+            400
+        );
+    }
+);
+</script>
+
+{% endblock %}

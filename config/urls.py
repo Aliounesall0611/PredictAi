@@ -1,24 +1,188 @@
 """
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+URL configuration for PredictAI.
 """
 
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import (
+    include,
+    path,
+)
+
+from apps.accounts.api_views import (
+    CurrentUserAPIView,
+)
+
+from apps.core.api_views import (
+    APIDocumentationAPIView,
+    APIRootAPIView,
+)
+
+from apps.core.health_views import (
+    health_live_view,
+    health_ready_view,
+)
+
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("", include("apps.core.urls")),
+    
+    # ======================================================
+    # HEALTH CHECKS
+    # ======================================================
+
+    path(
+        "health/live/",
+        health_live_view,
+        name="health_live",
+    ),
+
+    path(
+        "health/ready/",
+        health_ready_view,
+        name="health_ready",
+    ),
+    
+    # ======================================================
+    # ADMINISTRATION
+    # ======================================================
+
+    path(
+        "admin/",
+        admin.site.urls,
+    ),
+
+
+    # ======================================================
+    # API REST V1 - RACINE
+    # ======================================================
+
+    path(
+        "api/v1/",
+        APIRootAPIView.as_view(),
+        name="api_root",
+    ),
+
+    path(
+        "api/v1/docs/",
+        APIDocumentationAPIView.as_view(),
+        name="api_docs",
+    ),
+
+
+    # ======================================================
+    # API REST V1 - AUTHENTIFICATION
+    # ======================================================
+
+    path(
+        "api/v1/auth/",
+        include(
+            "apps.accounts.api_urls"
+        ),
+    ),
+
+
+    # ======================================================
+    # API REST V1 - UTILISATEUR
+    # ======================================================
+
+    path(
+        "api/v1/me/",
+        CurrentUserAPIView.as_view(),
+        name="api_current_user",
+    ),
+
+
+    # ======================================================
+    # API REST V1 - PREDICTAI
+    # ======================================================
+
+    path(
+        "api/v1/",
+        include(
+            "apps.predictions.api_urls"
+        ),
+    ),
+    
+
+
+    # ======================================================
+    # INTERFACE WEB - COMPTES
+    # ======================================================
+
+    path(
+        "",
+        include(
+            "apps.accounts.urls"
+        ),
+    ),
+
+
+    # ======================================================
+    # INTERFACE WEB - CORE
+    # ======================================================
+
+    path(
+        "",
+        include(
+            "apps.core.urls"
+        ),
+    ),
+
+
+    # ======================================================
+    # INTERFACE WEB - DASHBOARD
+    # ======================================================
+
+    path(
+        "",
+        include(
+            "apps.dashboard.urls"
+        ),
+    ),
+
+
+    # ======================================================
+    # INTERFACE WEB - PRÉDICTIONS
+    # ======================================================
+
+    path(
+        "",
+        include(
+            "apps.predictions.urls"
+        ),
+    ),
+
+
+    # ======================================================
+    # INTERFACE WEB - NOTIFICATIONS / AUDIT
+    # PHASE 13
+    # ======================================================
+
+    path(
+        "",
+        include(
+            "apps.notifications.urls"
+        ),
+    ),
+    
+    # ======================================================
+    # INTERFACE WEB - MLOPS
+    # ======================================================
+
+    path(
+        "",
+       include(
+            "apps.mlops.urls"
+        ),
+    ),
+    
+    # ======================================================
+    # MONITORING
+    # ======================================================
+
+    path(
+        "",
+        include(
+            "apps.monitoring.urls"
+        ),
+    ),
 ]

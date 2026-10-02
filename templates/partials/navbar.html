@@ -1,49 +1,594 @@
-<nav class="navbar navbar-expand-lg pa-navbar sticky-top">
-  <div class="container py-2">
-    <a class="navbar-brand pa-brand" href="{% url 'core:home' %}">
-      <span class="pa-brand-icon">
-        <i class="bi bi-graph-up-arrow"></i>
-      </span>
+{% load notification_tags %}
 
-      <span> PredictAI </span>
-    </a>
 
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#mainNavbar"
-      aria-controls="mainNavbar"
-      aria-expanded="false"
-      aria-label="Ouvrir le menu de navigation"
+<nav
+    class="
+        navbar
+        navbar-expand-xl
+        pa-navbar
+        sticky-top
+    "
+    aria-label="Navigation principale"
+>
+
+    <div
+        class="
+            container-fluid
+            px-3
+            px-xl-4
+            py-2
+        "
     >
-      <span class="navbar-toggler-icon"></span>
-    </button>
 
-    <div class="collapse navbar-collapse" id="mainNavbar">
-      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-        <li class="nav-item">
-          <a class="nav-link active" href="{% url 'core:home' %}"> Accueil </a>
-        </li>
 
-        <li class="nav-item">
-          <a class="nav-link" href="#fonctionnalites"> Fonctionnalités </a>
-        </li>
+        <!-- ==================================================
+             LOGO / MARQUE
+        =================================================== -->
 
-        <li class="nav-item mt-2 mt-lg-0">
-          <a class="btn-pa-outline" href="#">
-            <i class="bi bi-box-arrow-in-right"></i>
-            Connexion
-          </a>
-        </li>
+        <a
+            class="
+                navbar-brand
+                pa-brand
+                d-flex
+                align-items-center
+                gap-2
+            "
+            href="{% url 'core:home' %}"
+            aria-label="PredictAI - Accueil"
+        >
 
-        <li class="nav-item mt-2 mt-lg-0">
-          <a class="btn-pa-primary" href="#">
-            <i class="bi bi-person-plus"></i>
-            Commencer
-          </a>
-        </li>
-      </ul>
+            <span
+                class="pa-brand-icon"
+                aria-hidden="true"
+            >
+                <i class="bi bi-graph-up-arrow"></i>
+            </span>
+
+            <span>
+                PredictAI
+            </span>
+
+        </a>
+
+
+        <!-- ==================================================
+             MENU MOBILE
+        =================================================== -->
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Ouvrir le menu de navigation"
+        >
+
+            <span
+                class="navbar-toggler-icon"
+                aria-hidden="true"
+            ></span>
+
+        </button>
+
+
+        <!-- ==================================================
+             NAVIGATION
+        =================================================== -->
+
+        <div
+            class="collapse navbar-collapse"
+            id="mainNavbar"
+        >
+
+            <ul
+                class="
+                    navbar-nav
+                    ms-auto
+                    align-items-xl-center
+                    gap-xl-1
+                "
+            >
+
+                {% if user.is_authenticated %}
+
+
+                    <!-- ====================================== -->
+                    <!-- DASHBOARD -->
+                    <!-- ====================================== -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="
+                                nav-link
+
+                                {% if request.resolver_match.namespace == 'dashboard' %}
+                                    active
+                                {% endif %}
+                            "
+                            href="{% url 'dashboard:dashboard' %}"
+
+                            {% if request.resolver_match.namespace == "dashboard" %}
+                                aria-current="page"
+                            {% endif %}
+                        >
+
+                            <i
+                                class="bi bi-grid-1x2 me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Dashboard
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- PRÉDICTION -->
+                    <!-- ====================================== -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="
+                                nav-link
+
+                                {% if request.resolver_match.namespace == 'predictions' and request.resolver_match.url_name == 'predict' %}
+                                    active
+                                {% endif %}
+                            "
+                            href="{% url 'predictions:predict' %}"
+
+                            {% if request.resolver_match.namespace == "predictions" and request.resolver_match.url_name == "predict" %}
+                                aria-current="page"
+                            {% endif %}
+                        >
+
+                            <i
+                                class="bi bi-cpu me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Prédiction
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- BATCH -->
+                    <!-- ====================================== -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="
+                                nav-link
+
+                                {% if request.resolver_match.namespace == 'predictions' %}
+
+                                    {% if request.resolver_match.url_name == 'batch' or request.resolver_match.url_name == 'batch_detail' or request.resolver_match.url_name == 'batch_history' %}
+                                        active
+                                    {% endif %}
+
+                                {% endif %}
+                            "
+                            href="{% url 'predictions:batch' %}"
+
+                            {% if request.resolver_match.namespace == "predictions" %}
+
+                                {% if request.resolver_match.url_name == "batch" or request.resolver_match.url_name == "batch_detail" or request.resolver_match.url_name == "batch_history" %}
+                                    aria-current="page"
+                                {% endif %}
+
+                            {% endif %}
+                        >
+
+                            <i
+                                class="bi bi-files me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Batch
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- HISTORIQUE -->
+                    <!-- ====================================== -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="
+                                nav-link
+
+                                {% if request.resolver_match.namespace == 'predictions' %}
+
+                                    {% if request.resolver_match.url_name == 'history' or request.resolver_match.url_name == 'detail' %}
+                                        active
+                                    {% endif %}
+
+                                {% endif %}
+                            "
+                            href="{% url 'predictions:history' %}"
+
+                            {% if request.resolver_match.namespace == "predictions" %}
+
+                                {% if request.resolver_match.url_name == "history" or request.resolver_match.url_name == "detail" %}
+                                    aria-current="page"
+                                {% endif %}
+
+                            {% endif %}
+                        >
+
+                            <i
+                                class="bi bi-clock-history me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Historique
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- PROFIL -->
+                    <!-- ====================================== -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="
+                                nav-link
+
+                                {% if request.resolver_match.namespace == 'accounts' and request.resolver_match.url_name == 'profile' %}
+                                    active
+                                {% endif %}
+                            "
+                            href="{% url 'accounts:profile' %}"
+
+                            {% if request.resolver_match.namespace == "accounts" and request.resolver_match.url_name == "profile" %}
+                                aria-current="page"
+                            {% endif %}
+                        >
+
+                            <i
+                                class="bi bi-person-circle me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Profil
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- MLOPS - ADMIN UNIQUEMENT -->
+                    <!-- ====================================== -->
+
+                    {% if user.is_staff %}
+
+                        <li class="nav-item">
+
+                            <a
+                                class="
+                                    nav-link
+
+                                    {% if request.resolver_match.namespace == 'mlops' %}
+                                        active
+                                    {% endif %}
+                                "
+                                href="{% url 'mlops:dashboard' %}"
+
+                                {% if request.resolver_match.namespace == "mlops" %}
+                                    aria-current="page"
+                                {% endif %}
+                            >
+
+                                <i
+                                    class="bi bi-cpu-fill me-1"
+                                    aria-hidden="true"
+                                ></i>
+
+                                MLOps
+
+                            </a>
+
+                        </li>
+
+                    {% endif %}
+
+
+                    <!-- ====================================== -->
+                    <!-- SÉPARATEUR -->
+                    <!-- ====================================== -->
+
+                    <li
+                        class="
+                            nav-item
+                            d-none
+                            d-xl-block
+                        "
+                        aria-hidden="true"
+                    >
+
+                        <span
+                            class="vr mx-1"
+                            style="height: 28px;"
+                        ></span>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- NOTIFICATIONS -->
+                    <!-- ====================================== -->
+
+                    <li
+                        class="
+                            nav-item
+                            d-flex
+                            align-items-center
+                            mt-2
+                            mt-xl-0
+                        "
+                    >
+
+                        {% notification_menu %}
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- UTILISATEUR -->
+                    <!-- ====================================== -->
+
+                    <li class="nav-item">
+
+                        <a
+                            href="{% url 'accounts:profile' %}"
+                            class="
+                                nav-link
+                                d-flex
+                                align-items-center
+                                gap-2
+                            "
+                            aria-label="Ouvrir mon profil"
+                        >
+
+                            <span
+                                class="
+                                    d-inline-flex
+                                    align-items-center
+                                    justify-content-center
+                                    rounded-circle
+                                    bg-primary-subtle
+                                    text-primary
+                                    pa-user-avatar
+                                "
+                                aria-hidden="true"
+                            >
+
+                                <i class="bi bi-person-fill"></i>
+
+                            </span>
+
+
+                            <span
+                                class="
+                                    d-xl-none
+                                    d-xxl-inline
+                                    text-truncate
+                                "
+                                style="max-width: 160px;"
+                            >
+
+                                {% if user.first_name %}
+
+                                    {{ user.first_name }}
+
+                                {% else %}
+
+                                    {{ user.email }}
+
+                                {% endif %}
+
+                            </span>
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- DÉCONNEXION -->
+                    <!-- ====================================== -->
+
+                    <li
+                        class="
+                            nav-item
+                            mt-2
+                            mt-xl-0
+                        "
+                    >
+
+                        <form
+                            method="post"
+                            action="{% url 'accounts:logout' %}"
+                            class="m-0"
+                            data-prevent-double-submit
+                        >
+
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="
+                                    btn
+                                    btn-outline-danger
+                                    d-flex
+                                    align-items-center
+                                    justify-content-center
+                                    gap-1
+                                    w-100
+                                "
+                            >
+
+                                <i
+                                    class="bi bi-box-arrow-right"
+                                    aria-hidden="true"
+                                ></i>
+
+                                <span class="d-xl-none d-xxl-inline">
+                                    Déconnexion
+                                </span>
+
+                                <span class="visually-hidden d-xl-inline d-xxl-none">
+                                    Déconnexion
+                                </span>
+
+                            </button>
+
+                        </form>
+
+                    </li>
+
+
+                {% else %}
+
+
+                    <!-- ====================================== -->
+                    <!-- ACCUEIL -->
+                    <!-- ====================================== -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="
+                                nav-link
+
+                                {% if request.resolver_match.namespace == 'core' and request.resolver_match.url_name == 'home' %}
+                                    active
+                                {% endif %}
+                            "
+                            href="{% url 'core:home' %}"
+
+                            {% if request.resolver_match.namespace == "core" and request.resolver_match.url_name == "home" %}
+                                aria-current="page"
+                            {% endif %}
+                        >
+
+                            <i
+                                class="bi bi-house-door me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Accueil
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- FONCTIONNALITÉS -->
+                    <!-- ====================================== -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="{% url 'core:home' %}#fonctionnalites"
+                        >
+
+                            <i
+                                class="bi bi-stars me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Fonctionnalités
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- CONNEXION -->
+                    <!-- ====================================== -->
+
+                    <li
+                        class="
+                            nav-item
+                            mt-2
+                            mt-xl-0
+                        "
+                    >
+
+                        <a
+                            class="btn-pa-outline"
+                            href="{% url 'accounts:login' %}"
+                        >
+
+                            <i
+                                class="bi bi-box-arrow-in-right"
+                                aria-hidden="true"
+                            ></i>
+
+                            Connexion
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- ====================================== -->
+                    <!-- INSCRIPTION -->
+                    <!-- ====================================== -->
+
+                    <li
+                        class="
+                            nav-item
+                            mt-2
+                            mt-xl-0
+                        "
+                    >
+
+                        <a
+                            class="btn-pa-primary"
+                            href="{% url 'accounts:register' %}"
+                        >
+
+                            <i
+                                class="bi bi-person-plus"
+                                aria-hidden="true"
+                            ></i>
+
+                            Commencer
+
+                        </a>
+
+                    </li>
+
+                {% endif %}
+
+            </ul>
+
+        </div>
+
     </div>
-  </div>
+
 </nav>

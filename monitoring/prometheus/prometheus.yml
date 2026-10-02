@@ -1,0 +1,156 @@
+global:
+
+  scrape_interval: 15s
+
+  evaluation_interval: 15s
+
+  external_labels:
+
+    project: predictai
+
+    environment: docker
+
+
+rule_files:
+
+  - /etc/prometheus/rules/*.yml
+
+
+scrape_configs:
+
+  # ==========================================================
+  # PROMETHEUS
+  # ==========================================================
+
+  - job_name: prometheus
+
+    static_configs:
+
+      - targets:
+
+          - prometheus:9090
+
+
+  # ==========================================================
+  # DJANGO
+  # ==========================================================
+
+  - job_name: predictai-django
+
+    metrics_path: /metrics/
+
+    static_configs:
+
+      - targets:
+
+          - web:8000
+
+        labels:
+
+          service: django
+
+
+  # ==========================================================
+  # CELERY
+  # ==========================================================
+
+  - job_name: celery
+
+    static_configs:
+
+      - targets:
+
+          - celery-exporter:9808
+
+        labels:
+
+          service: celery
+
+
+  # ==========================================================
+  # POSTGRESQL
+  # ==========================================================
+
+  - job_name: postgres
+
+    static_configs:
+
+      - targets:
+
+          - postgres-exporter:9187
+
+        labels:
+
+          service: postgres
+
+
+  # ==========================================================
+  # REDIS
+  # ==========================================================
+
+  - job_name: redis
+
+    static_configs:
+
+      - targets:
+
+          - redis-exporter:9121
+
+        labels:
+
+          service: redis
+
+
+  # ==========================================================
+  # LOKI
+  # ==========================================================
+
+  - job_name: loki
+
+    metrics_path: /metrics
+
+    static_configs:
+
+      - targets:
+
+          - loki:3100
+
+        labels:
+
+          service: loki
+
+
+  # ==========================================================
+  # GRAFANA
+  # ==========================================================
+
+  - job_name: grafana
+
+    metrics_path: /metrics
+
+    static_configs:
+
+      - targets:
+
+          - grafana:3000
+
+        labels:
+
+          service: grafana
+
+
+  # ==========================================================
+  # ALLOY
+  # ==========================================================
+
+  - job_name: alloy
+
+    static_configs:
+
+      - targets:
+
+          - alloy:12345
+
+        labels:
+
+          service: alloy

@@ -1,0 +1,771 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Administration ML | PredictAI
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- ================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================== -->
+
+    <div
+        class="
+            d-flex
+            flex-column
+            flex-lg-row
+            justify-content-between
+            align-items-lg-center
+            gap-3
+            mb-4
+        "
+    >
+
+        <div>
+
+            <p class="text-primary fw-semibold small mb-1">
+                MLOPS
+            </p>
+
+            <h1 class="h3 fw-bold mb-1">
+                Administration Machine Learning
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Registry MLflow, versions,
+                réentraînement et promotion contrôlée.
+            </p>
+
+        </div>
+
+
+        <span
+            class="
+                badge
+                text-bg-dark
+                px-3
+                py-2
+            "
+        >
+            <i
+                class="bi bi-shield-lock me-1"
+                aria-hidden="true"
+            ></i>
+
+            Administrateur
+        </span>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- MESSAGES -->
+    <!-- ================================================== -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div
+                class="
+                    alert
+                    {% if message.tags == 'error' %}
+                        alert-danger
+                    {% elif message.tags == 'success' %}
+                        alert-success
+                    {% else %}
+                        alert-info
+                    {% endif %}
+                "
+                role="alert"
+            >
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- CONFIGURATION -->
+    <!-- ================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-2">
+                        Source active
+                    </p>
+
+                    <div class="h5 fw-bold mb-0">
+                        {{ model_source|upper }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-2">
+                        Registered Model
+                    </p>
+
+                    <div class="fw-semibold text-break">
+                        {{ registered_model_name }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-2">
+                        Alias actif
+                    </p>
+
+                    <div class="h5 fw-bold mb-0">
+                        @{{ registered_model_alias }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-2">
+                        Version active
+                    </p>
+
+                    <div class="h5 fw-bold mb-0">
+
+                        {% if registry.active_version %}
+                            v{{ registry.active_version }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    {% if model_source != "mlflow" %}
+
+        <div class="alert alert-warning">
+
+            <strong>
+                Mode local actif.
+            </strong>
+
+            Modifier l'alias
+            <code>
+                @{{ registered_model_alias }}
+            </code>
+            ne changera pas immédiatement le modèle
+            utilisé par Django tant que
+            <code>PREDICTAI_MODEL_SOURCE</code>
+            reste configuré sur
+            <code>local</code>.
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- REGISTRY -->
+    <!-- ================================================== -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <div
+                class="
+                    d-flex
+                    justify-content-between
+                    align-items-start
+                    flex-wrap
+                    gap-3
+                    mb-4
+                "
+            >
+
+                <div>
+
+                    <h2 class="h5 fw-semibold mb-1">
+                        MLflow Model Registry
+                    </h2>
+
+                    <p class="text-secondary small mb-0">
+                        {{ registry.tracking_uri }}
+                    </p>
+
+                </div>
+
+
+                {% if registry.available %}
+
+                    <span class="badge text-bg-success">
+                        Disponible
+                    </span>
+
+                {% else %}
+
+                    <span class="badge text-bg-danger">
+                        Indisponible
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if registry.available %}
+
+                {% if registry.versions %}
+
+                    <div class="table-responsive">
+
+                        <table
+                            class="
+                                table
+                                table-hover
+                                align-middle
+                                mb-0
+                            "
+                        >
+
+                            <thead class="table-light">
+
+                                <tr>
+
+                                    <th scope="col">
+                                        Version
+                                    </th>
+
+                                    <th scope="col">
+                                        Alias
+                                    </th>
+
+                                    <th scope="col">
+                                        Run
+                                    </th>
+
+                                    <th scope="col">
+                                        État
+                                    </th>
+
+                                    <th
+                                        scope="col"
+                                        class="text-end"
+                                    >
+                                        Action
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {% for version in registry.versions %}
+
+                                    <tr>
+
+                                        <td>
+
+                                            <strong>
+                                                v{{ version.version }}
+                                            </strong>
+
+                                            {% if version.is_active %}
+
+                                                <span
+                                                    class="
+                                                        badge
+                                                        text-bg-success
+                                                        ms-1
+                                                    "
+                                                >
+                                                    Actif
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if version.aliases %}
+
+                                                {% for alias in version.aliases %}
+
+                                                    <span
+                                                        class="
+                                                            badge
+                                                            text-bg-light
+                                                            border
+                                                            me-1
+                                                        "
+                                                    >
+                                                        @{{ alias }}
+                                                    </span>
+
+                                                {% endfor %}
+
+                                            {% else %}
+
+                                                <span class="text-secondary">
+                                                    —
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+
+                                            <code>
+                                                {{ version.run_id|truncatechars:18 }}
+                                            </code>
+
+                                        </td>
+
+
+                                        <td>
+                                            {{ version.status|default:"—" }}
+                                        </td>
+
+
+                                        <td class="text-end">
+
+                                            {% if version.is_active %}
+
+                                                <button
+                                                    type="button"
+                                                    class="
+                                                        btn
+                                                        btn-sm
+                                                        btn-outline-success
+                                                    "
+                                                    disabled
+                                                >
+                                                    @{{ registry.alias }}
+                                                </button>
+
+                                            {% else %}
+
+                                                <form
+                                                    method="post"
+                                                    action="{% url 'mlops:promote' %}"
+                                                    class="d-inline"
+                                                >
+
+                                                    {% csrf_token %}
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="version"
+                                                        value="{{ version.version }}"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="
+                                                            btn
+                                                            btn-sm
+                                                            btn-outline-primary
+                                                        "
+                                                        onclick="
+                                                            return confirm(
+                                                                'Promouvoir la version {{ version.version }} vers @{{ registry.alias }} ?'
+                                                            );
+                                                        "
+                                                    >
+                                                        Promouvoir
+                                                    </button>
+
+                                                </form>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-secondary mb-0">
+                        Aucune version enregistrée.
+                    </p>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="alert alert-danger mb-0">
+
+                    <strong>
+                        MLflow est inaccessible.
+                    </strong>
+
+                    <div class="small mt-2">
+                        {{ registry.error }}
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- RETRAINING -->
+    <!-- ================================================== -->
+
+    <div class="row g-4">
+
+        <div class="col-xl-5">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h2 class="h5 fw-semibold mb-1">
+                        Nouveau réentraînement
+                    </h2>
+
+                    <p class="text-secondary small mb-4">
+                        Chargez un dataset CSV contenant
+                        les 19 variables PredictAI et
+                        la cible Churn.
+                    </p>
+
+
+                    <div class="alert alert-info small">
+                        Le nouveau modèle sera enregistré
+                        comme candidat dans MLflow.
+                        Il ne remplacera jamais
+                        automatiquement
+                        <strong>
+                            @{{ registered_model_alias }}
+                        </strong>.
+                    </div>
+
+
+                    <form
+                        method="post"
+                        action="{% url 'mlops:retrain' %}"
+                        enctype="multipart/form-data"
+                    >
+
+                        {% csrf_token %}
+
+
+                        <div class="mb-3">
+
+                            <label
+                                for="{{ form.dataset.id_for_label }}"
+                                class="form-label fw-medium"
+                            >
+                                Dataset CSV
+                            </label>
+
+                            {{ form.dataset }}
+
+                            {% for error in form.dataset.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="mb-4">
+
+                            <label
+                                for="{{ form.target_column.id_for_label }}"
+                                class="form-label fw-medium"
+                            >
+                                Colonne cible
+                            </label>
+
+                            {{ form.target_column }}
+
+                            {% for error in form.target_column.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                        >
+                            <i
+                                class="bi bi-cpu me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Lancer le réentraînement
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- JOBS -->
+        <!-- ============================================== -->
+
+        <div class="col-xl-7">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div
+                    class="
+                        card-header
+                        bg-white
+                        border-0
+                        p-4
+                    "
+                >
+
+                    <h2 class="h5 fw-semibold mb-1">
+                        Réentraînements récents
+                    </h2>
+
+                    <p class="text-secondary small mb-0">
+                        Suivi des vingt derniers jobs.
+                    </p>
+
+                </div>
+
+
+                {% if recent_jobs %}
+
+                    <div class="table-responsive">
+
+                        <table
+                            class="
+                                table
+                                table-hover
+                                align-middle
+                                mb-0
+                            "
+                        >
+
+                            <thead class="table-light">
+
+                                <tr>
+
+                                    <th
+                                        scope="col"
+                                        class="ps-4"
+                                    >
+                                        Job
+                                    </th>
+
+                                    <th scope="col">
+                                        Dataset
+                                    </th>
+
+                                    <th scope="col">
+                                        Statut
+                                    </th>
+
+                                    <th scope="col">
+                                        Version
+                                    </th>
+
+                                    <th
+                                        scope="col"
+                                        class="text-end pe-4"
+                                    >
+                                        Action
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {% for job in recent_jobs %}
+
+                                    <tr>
+
+                                        <td class="ps-4">
+
+                                            <strong>
+                                                #{{ job.pk }}
+                                            </strong>
+
+                                            <small
+                                                class="
+                                                    d-block
+                                                    text-secondary
+                                                "
+                                            >
+                                                {{ job.created_at|date:"d/m/Y H:i" }}
+                                            </small>
+
+                                        </td>
+
+
+                                        <td>
+                                            {{ job.original_filename|truncatechars:35 }}
+                                        </td>
+
+
+                                        <td>
+
+                                            <span
+                                                class="
+                                                    badge
+                                                    {{ job.status_badge_class }}
+                                                "
+                                            >
+                                                {{ job.get_status_display }}
+                                            </span>
+
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if job.registered_model_version %}
+                                                v{{ job.registered_model_version }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td class="text-end pe-4">
+
+                                            <a
+                                                href="{% url 'mlops:job_detail' job.pk %}"
+                                                class="
+                                                    btn
+                                                    btn-sm
+                                                    btn-outline-primary
+                                                "
+                                            >
+                                                Voir
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="text-center py-5">
+
+                        <i
+                            class="
+                                bi
+                                bi-cpu
+                                fs-2
+                                text-secondary
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        <p class="text-secondary mt-3 mb-0">
+                            Aucun réentraînement.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

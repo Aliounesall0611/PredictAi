@@ -1,0 +1,744 @@
+/* ============================================================
+   PREDICTAI
+   PHASE 15
+   UX / RESPONSIVE / ACCESSIBILITÉ
+============================================================ */
+
+
+/* ============================================================
+   VARIABLES UX
+============================================================ */
+
+:root {
+    --pa-focus-color: #0d6efd;
+    --pa-focus-ring:
+        0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+
+    --pa-control-min-height: 44px;
+
+    --pa-content-max-width: 1600px;
+
+    --pa-mobile-padding: 1rem;
+
+    --pa-section-spacing: 1.5rem;
+}
+
+
+/* ============================================================
+   DOCUMENT GLOBAL
+============================================================ */
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow-x: hidden;
+
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+main {
+    flex: 1 0 auto;
+
+    width: 100%;
+
+    outline: none;
+}
+
+
+/* ============================================================
+   SKIP LINK
+============================================================ */
+
+.pa-skip-link {
+    position: fixed;
+
+    top: 0.75rem;
+    left: 0.75rem;
+
+    z-index: 10000;
+
+    padding: 0.75rem 1rem;
+
+    border-radius: 0.5rem;
+
+    background: #ffffff;
+    color: #000000;
+
+    border: 2px solid var(--pa-focus-color);
+
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transform: translateY(-200%);
+
+    transition:
+        transform 0.15s ease;
+}
+
+.pa-skip-link:focus {
+    transform: translateY(0);
+}
+
+
+/* ============================================================
+   FOCUS CLAVIER
+============================================================ */
+
+:where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex="-1"])
+):focus-visible {
+    outline: 3px solid var(--pa-focus-color);
+    outline-offset: 3px;
+
+    box-shadow: var(--pa-focus-ring);
+}
+
+
+/* On évite les doubles contours Bootstrap. */
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.nav-link:focus-visible,
+.navbar-toggler:focus-visible {
+    outline: 3px solid var(--pa-focus-color);
+    outline-offset: 2px;
+
+    box-shadow: var(--pa-focus-ring);
+}
+
+
+/* ============================================================
+   TAILLE MINIMALE DES CONTRÔLES
+============================================================ */
+
+button,
+.btn,
+.form-control,
+.form-select,
+.navbar-toggler {
+    min-height: var(--pa-control-min-height);
+}
+
+.form-check-input {
+    min-width: 1.15rem;
+    min-height: 1.15rem;
+}
+
+
+/* ============================================================
+   FORMULAIRES
+============================================================ */
+
+.form-label {
+    font-weight: 500;
+}
+
+.form-control,
+.form-select {
+    max-width: 100%;
+}
+
+textarea.form-control {
+    min-height: 110px;
+
+    resize: vertical;
+}
+
+.form-control::placeholder,
+textarea::placeholder {
+    opacity: 0.72;
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid,
+[aria-invalid="true"] {
+    border-width: 2px;
+}
+
+.invalid-feedback {
+    font-size: 0.875rem;
+
+    line-height: 1.4;
+}
+
+.form-text {
+    line-height: 1.45;
+}
+
+
+/* ============================================================
+   BOUTONS
+============================================================ */
+
+.btn,
+.btn-pa-primary,
+.btn-pa-outline {
+    touch-action: manipulation;
+}
+
+.btn:disabled,
+.btn.disabled,
+[aria-disabled="true"] {
+    cursor: not-allowed;
+}
+
+
+/* ============================================================
+   NAVBAR
+============================================================ */
+
+.pa-navbar {
+    z-index: 1030;
+}
+
+.pa-navbar .nav-link {
+    min-height: 44px;
+
+    display: flex;
+    align-items: center;
+}
+
+.pa-navbar .nav-link.active {
+    font-weight: 600;
+}
+
+.pa-navbar .navbar-toggler {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.pa-user-avatar {
+    width: 36px;
+    height: 36px;
+
+    flex: 0 0 36px;
+}
+
+
+/* ============================================================
+   FLASH MESSAGES
+============================================================ */
+
+.pa-flash-container {
+    position: relative;
+
+    z-index: 1020;
+}
+
+.pa-flash-container .alert {
+    max-width: var(--pa-content-max-width);
+
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.pa-flash-container .btn-close {
+    flex-shrink: 0;
+}
+
+
+/* ============================================================
+   CARTES
+============================================================ */
+
+.card {
+    overflow-wrap: anywhere;
+}
+
+.card-header,
+.card-body,
+.card-footer {
+    min-width: 0;
+}
+
+
+/* ============================================================
+   TABLEAUX
+============================================================ */
+
+.table-responsive {
+    position: relative;
+
+    max-width: 100%;
+
+    border-radius: 0.5rem;
+}
+
+.table-responsive:focus-visible {
+    outline: 3px solid var(--pa-focus-color);
+    outline-offset: 3px;
+}
+
+.table {
+    vertical-align: middle;
+}
+
+.table th {
+    white-space: nowrap;
+}
+
+.table td {
+    overflow-wrap: anywhere;
+}
+
+
+/* Indication visuelle lorsqu'un tableau horizontal est
+   accessible au clavier. */
+
+.table-responsive[data-pa-overflow="true"]::after {
+    content: "Défilement horizontal possible";
+
+    display: block;
+
+    padding: 0.5rem 0.75rem;
+
+    color: var(--bs-secondary-color, #6c757d);
+
+    font-size: 0.75rem;
+
+    text-align: right;
+}
+
+
+/* ============================================================
+   TEXTE LONG / CODE / IDENTIFIANTS
+============================================================ */
+
+pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+
+    max-width: 100%;
+
+    overflow-x: auto;
+}
+
+code {
+    overflow-wrap: anywhere;
+}
+
+.text-break,
+.pa-break-word {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+
+/* ============================================================
+   IMAGES / SVG / MEDIA
+============================================================ */
+
+img,
+svg {
+    max-width: 100%;
+}
+
+img {
+    height: auto;
+}
+
+
+/* ============================================================
+   GRAPHIQUES PLOTLY
+============================================================ */
+
+.js-plotly-plot,
+.plot-container,
+.svg-container {
+    max-width: 100%;
+}
+
+[id$="Chart"] {
+    max-width: 100%;
+}
+
+.pa-chart,
+[id$="Chart"][role="img"] {
+    min-height: 300px;
+}
+
+
+/* ============================================================
+   SCROLL TARGET
+============================================================ */
+
+[id] {
+    scroll-margin-top: 100px;
+}
+
+
+/* ============================================================
+   MODALES
+============================================================ */
+
+.modal-dialog {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.modal-body {
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   DROPDOWNS
+============================================================ */
+
+.dropdown-menu {
+    max-width: min(
+        95vw,
+        420px
+    );
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   PAGINATION
+============================================================ */
+
+.pagination {
+    flex-wrap: wrap;
+
+    gap: 0.25rem;
+}
+
+.page-link {
+    min-width: 40px;
+    min-height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* ============================================================
+   ÉTATS VIDES
+============================================================ */
+
+.pa-empty-state {
+    max-width: 680px;
+
+    margin-left: auto;
+    margin-right: auto;
+
+    padding: 3rem 1rem;
+
+    text-align: center;
+}
+
+.pa-empty-state-icon {
+    font-size: 2.5rem;
+
+    line-height: 1;
+}
+
+
+/* ============================================================
+   ACTIONS RESPONSIVES
+============================================================ */
+
+.pa-actions {
+    display: flex;
+
+    align-items: center;
+
+    gap: 0.75rem;
+
+    flex-wrap: wrap;
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 767.98px) {
+
+    html {
+        scroll-padding-top: 76px;
+    }
+
+    [id] {
+        scroll-margin-top: 86px;
+    }
+
+
+    /* --------------------------------------------------------
+       ESPACEMENT
+    --------------------------------------------------------- */
+
+    .container-fluid {
+        padding-left: var(--pa-mobile-padding);
+        padding-right: var(--pa-mobile-padding);
+    }
+
+
+    /* --------------------------------------------------------
+       TITRES
+    --------------------------------------------------------- */
+
+    h1,
+    .h1 {
+        font-size: clamp(
+            1.75rem,
+            8vw,
+            2.15rem
+        );
+    }
+
+    h2,
+    .h2 {
+        font-size: clamp(
+            1.4rem,
+            7vw,
+            1.8rem
+        );
+    }
+
+
+    /* --------------------------------------------------------
+       BOUTONS
+    --------------------------------------------------------- */
+
+    .pa-actions > .btn,
+    .pa-actions > a,
+    .pa-actions > form {
+        width: 100%;
+    }
+
+    .pa-actions > form .btn {
+        width: 100%;
+    }
+
+
+    /* --------------------------------------------------------
+       TABLE
+    --------------------------------------------------------- */
+
+    .table-responsive {
+        margin-left: -0.25rem;
+        margin-right: -0.25rem;
+    }
+
+
+    /* --------------------------------------------------------
+       PLOTLY
+    --------------------------------------------------------- */
+
+    .pa-chart,
+    [id$="Chart"][role="img"] {
+        min-height: 270px;
+    }
+
+
+    /* --------------------------------------------------------
+       MODALE
+    --------------------------------------------------------- */
+
+    .modal-dialog {
+        margin: 0.75rem;
+    }
+
+
+    /* --------------------------------------------------------
+       FLASH
+    --------------------------------------------------------- */
+
+    .pa-flash-container {
+        padding-top: 0.75rem !important;
+    }
+
+    .pa-flash-container .alert {
+        margin-bottom: 0.75rem;
+    }
+
+}
+
+
+/* ============================================================
+   NAVBAR TABLETTE / MOBILE
+============================================================ */
+
+@media (max-width: 1199.98px) {
+
+    .pa-navbar .navbar-collapse {
+        padding-top: 0.75rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .pa-navbar .navbar-nav {
+        align-items: stretch !important;
+    }
+
+    .pa-navbar .nav-item {
+        width: 100%;
+    }
+
+    .pa-navbar .nav-link {
+        width: 100%;
+
+        padding: 0.7rem 0.75rem;
+
+        border-radius: 0.5rem;
+    }
+
+    .pa-navbar form {
+        width: 100%;
+    }
+
+    .pa-navbar form .btn {
+        width: 100%;
+    }
+
+}
+
+
+/* ============================================================
+   GRAND ÉCRAN
+============================================================ */
+
+@media (min-width: 1400px) {
+
+    main > .container-fluid {
+        max-width: var(--pa-content-max-width);
+
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+}
+
+
+/* ============================================================
+   ORIENTATION PAYSAGE MOBILE
+============================================================ */
+
+@media (
+    max-width: 991.98px
+)
+and (
+    orientation: landscape
+) {
+
+    .pa-navbar {
+        position: relative;
+    }
+
+}
+
+
+/* ============================================================
+   RÉDUCTION DES ANIMATIONS
+   WCAG / PREFERS REDUCED MOTION
+============================================================ */
+
+@media (
+    prefers-reduced-motion: reduce
+) {
+
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+
+        scroll-behavior: auto !important;
+    }
+
+}
+
+
+/* ============================================================
+   CONTRASTE ÉLEVÉ SYSTÈME
+============================================================ */
+
+@media (
+    forced-colors: active
+) {
+
+    :where(
+        a,
+        button,
+        input,
+        select,
+        textarea,
+        summary
+    ):focus-visible {
+        outline: 3px solid CanvasText;
+    }
+
+    .card,
+    .alert,
+    .table-responsive {
+        border: 1px solid CanvasText !important;
+    }
+
+}
+
+
+/* ============================================================
+   IMPRESSION
+============================================================ */
+
+@media print {
+
+    .pa-navbar,
+    footer,
+    .pa-skip-link,
+    .btn,
+    .pagination,
+    .pa-flash-container {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    main {
+        width: 100% !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+
+        border: 1px solid #dddddd !important;
+
+        break-inside: avoid;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+}

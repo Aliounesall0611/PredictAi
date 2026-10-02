@@ -1,0 +1,54 @@
+Feature,MeanAbsSHAP
+categorical__Contract_Month-to-month,0.68656975
+numeric__tenure,0.45777217
+numeric__MonthlyCharges,0.27756944
+categorical__OnlineSecurity_No,0.22126627
+categorical__InternetService_Fiber optic,0.19778486
+categorical__TechSupport_No,0.17645225
+categorical__PaymentMethod_Electronic check,0.13664994
+categorical__PaperlessBilling_No,0.11645284
+categorical__Contract_Two year,0.10403726
+numeric__TotalCharges,0.10319165
+categorical__MultipleLines_No,0.09009981
+categorical__StreamingMovies_Yes,0.0648286
+categorical__Contract_One year,0.053836536
+categorical__OnlineBackup_No,0.04209389
+categorical__SeniorCitizen_No,0.04021608
+categorical__StreamingTV_Yes,0.024421575
+categorical__Dependents_No,0.023339981
+categorical__StreamingTV_No,0.009882555
+numeric__TotalServices,0.0087016225
+categorical__gender_Female,0.008209945
+categorical__StreamingMovies_No,0.0075035626
+categorical__PhoneService_No,0.0048095197
+categorical__InternetService_DSL,0.0039715837
+categorical__PaymentMethod_Credit card (automatic),0.0029054086
+categorical__TenureGroup_7-12 months,0.0026933162
+numeric__AutomaticPayment,0.00171167
+categorical__PaymentMethod_Bank transfer (automatic),0.0013052812
+categorical__TechSupport_Yes,0.00045332135
+categorical__Partner_No,0.0003689289
+categorical__InternetService_No,0.0
+categorical__MultipleLines_Yes,0.0
+categorical__PhoneService_Yes,0.0
+categorical__MultipleLines_No phone service,0.0
+categorical__SeniorCitizen_Yes,0.0
+categorical__gender_Male,0.0
+categorical__Partner_Yes,0.0
+categorical__Dependents_Yes,0.0
+categorical__StreamingTV_No internet service,0.0
+categorical__TechSupport_No internet service,0.0
+categorical__DeviceProtection_Yes,0.0
+categorical__OnlineSecurity_Yes,0.0
+categorical__OnlineBackup_No internet service,0.0
+categorical__OnlineBackup_Yes,0.0
+categorical__DeviceProtection_No,0.0
+categorical__DeviceProtection_No internet service,0.0
+categorical__OnlineSecurity_No internet service,0.0
+categorical__StreamingMovies_No internet service,0.0
+categorical__PaperlessBilling_Yes,0.0
+categorical__PaymentMethod_Mailed check,0.0
+categorical__TenureGroup_0-6 months,0.0
+categorical__TenureGroup_13-24 months,0.0
+categorical__TenureGroup_25-48 months,0.0
+categorical__TenureGroup_49-72 months,0.0

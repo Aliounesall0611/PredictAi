@@ -1,0 +1,579 @@
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <!-- ============================================== -->
+        <!-- EN-TÊTE -->
+        <!-- ============================================== -->
+
+        <div
+            class="
+                d-flex
+                flex-column
+                flex-lg-row
+                justify-content-between
+                align-items-lg-start
+                gap-3
+                mb-4
+            "
+        >
+
+            <div>
+
+                <p
+                    class="
+                        text-primary
+                        fw-semibold
+                        small
+                        mb-1
+                    "
+                >
+                    ANALYSE BATCH
+                </p>
+
+                <h3 class="h5 fw-semibold mb-1">
+                    Analyse opérationnelle des imports
+                </h3>
+
+                <p class="text-secondary small mb-0">
+                    Qualité de traitement, volumétrie
+                    et profil des prédictions issues
+                    des fichiers CSV.
+                </p>
+
+            </div>
+
+
+            <span
+                class="
+                    badge
+                    rounded-pill
+                    text-bg-light
+                    border
+                    fw-normal
+                "
+            >
+                <i
+                    class="bi bi-calendar3 me-1"
+                    aria-hidden="true"
+                ></i>
+
+                {{ selected_period_label }}
+            </span>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- PERFORMANCE OPÉRATIONNELLE -->
+        <!-- ============================================== -->
+
+        <div class="row g-3 mb-4">
+
+            <!-- LOTS TERMINÉS -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-3
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-2
+                            mb-2
+                        "
+                    >
+
+                        <span class="text-secondary small">
+                            Lots terminés
+                        </span>
+
+                        <i
+                            class="
+                                bi
+                                bi-check-circle
+                                text-success
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                    </div>
+
+
+                    <div class="h4 fw-bold mb-1">
+                        {{ batch_completion_rate }}%
+                    </div>
+
+                    <small class="text-secondary">
+                        {{ completed_batches }}
+                        sur
+                        {{ total_batches }}
+                        import{{ total_batches|pluralize:"s" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- LIGNES ANALYSÉES -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-3
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-2
+                            mb-2
+                        "
+                    >
+
+                        <span class="text-secondary small">
+                            Lignes analysées
+                        </span>
+
+                        <i
+                            class="
+                                bi
+                                bi-check2-circle
+                                text-success
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                    </div>
+
+
+                    <div class="h4 fw-bold mb-1">
+                        {{ batch_success_rate }}%
+                    </div>
+
+                    <small class="text-secondary">
+                        {{ successful_batch_rows }}
+                        sur
+                        {{ total_batch_rows }}
+                        lignes
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- ERREURS -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-3
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-2
+                            mb-2
+                        "
+                    >
+
+                        <span class="text-secondary small">
+                            Lignes en erreur
+                        </span>
+
+                        <i
+                            class="
+                                bi
+                                bi-exclamation-circle
+                                text-danger
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                    </div>
+
+
+                    <div class="h4 fw-bold mb-1">
+                        {{ batch_row_error_rate }}%
+                    </div>
+
+                    <small class="text-secondary">
+                        {{ failed_batch_rows }}
+                        ligne{{ failed_batch_rows|pluralize:"s" }}
+                        rejetée{{ failed_batch_rows|pluralize:"s" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- TAILLE MOYENNE -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-3
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-2
+                            mb-2
+                        "
+                    >
+
+                        <span class="text-secondary small">
+                            Taille moyenne
+                        </span>
+
+                        <i
+                            class="
+                                bi
+                                bi-file-earmark-spreadsheet
+                                text-primary
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                    </div>
+
+
+                    <div class="h4 fw-bold mb-1">
+                        {{ average_batch_rows }}
+                    </div>
+
+                    <small class="text-secondary">
+                        lignes / import
+                        · max {{ largest_batch_rows }}
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- ANALYSE DES PRÉDICTIONS CSV -->
+        <!-- ============================================== -->
+
+        <div class="row g-4">
+
+            <!-- ========================================== -->
+            <!-- GRAPHIQUE RISQUE -->
+            <!-- ========================================== -->
+
+            <div class="col-lg-5">
+
+                <div
+                    class="
+                        bg-body-tertiary
+                        rounded-3
+                        p-3
+                        h-100
+                    "
+                >
+
+                    <h4 class="h6 fw-semibold mb-1">
+                        Profil de risque des imports CSV
+                    </h4>
+
+                    <p class="text-secondary small mb-3">
+                        Répartition des prédictions persistées
+                        depuis les lots de la période.
+                    </p>
+
+
+                    <div
+                        id="batchRiskChart"
+                        class="w-100"
+                        style="
+                            width: 100%;
+                            height: 280px;
+                            min-height: 280px;
+                        "
+                        role="img"
+                        aria-label="
+                            Répartition des niveaux de risque
+                            des prédictions issues des imports CSV
+                        "
+                        aria-describedby="batchRiskChartDescription"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- INDICATEURS MODÈLE -->
+            <!-- ========================================== -->
+
+            <div class="col-lg-7">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-4
+                        h-100
+                    "
+                >
+
+                    <h4 class="h6 fw-semibold mb-1">
+                        Résultats des prédictions Batch
+                    </h4>
+
+                    <p class="text-secondary small mb-4">
+                        Synthèse des prédictions réellement
+                        enregistrées pour les imports sélectionnés.
+                    </p>
+
+
+                    <div class="row g-3">
+
+                        <!-- PRÉDICTIONS -->
+
+                        <div class="col-sm-6">
+
+                            <div
+                                class="
+                                    bg-body-tertiary
+                                    rounded-3
+                                    p-3
+                                    h-100
+                                "
+                            >
+
+                                <span class="text-secondary small">
+                                    Prédictions persistées
+                                </span>
+
+                                <div class="h4 fw-bold mt-2 mb-0">
+                                    {{ batch_prediction_analysis.total_predictions }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CHURN -->
+
+                        <div class="col-sm-6">
+
+                            <div
+                                class="
+                                    bg-danger-subtle
+                                    rounded-3
+                                    p-3
+                                    h-100
+                                "
+                            >
+
+                                <span
+                                    class="
+                                        text-danger-emphasis
+                                        small
+                                    "
+                                >
+                                    Départs probables
+                                </span>
+
+                                <div class="h4 fw-bold mt-2 mb-1">
+                                    {{ batch_prediction_analysis.churn_count }}
+                                </div>
+
+                                <small class="text-danger-emphasis">
+                                    {{ batch_prediction_analysis.churn_rate }}%
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PROBABILITÉ -->
+
+                        <div class="col-sm-6">
+
+                            <div
+                                class="
+                                    bg-info-subtle
+                                    rounded-3
+                                    p-3
+                                    h-100
+                                "
+                            >
+
+                                <span
+                                    class="
+                                        text-info-emphasis
+                                        small
+                                    "
+                                >
+                                    Probabilité moyenne
+                                </span>
+
+                                <div class="h4 fw-bold mt-2 mb-0">
+                                    {{ batch_prediction_analysis.average_probability_percent }}%
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- RISQUE ÉLEVÉ -->
+
+                        <div class="col-sm-6">
+
+                            <div
+                                class="
+                                    bg-warning-subtle
+                                    rounded-3
+                                    p-3
+                                    h-100
+                                "
+                            >
+
+                                <span
+                                    class="
+                                        text-warning-emphasis
+                                        small
+                                    "
+                                >
+                                    Risque élevé
+                                </span>
+
+                                <div class="h4 fw-bold mt-2 mb-1">
+                                    {{ batch_prediction_analysis.high_risk_count }}
+                                </div>
+
+                                <small class="text-warning-emphasis">
+                                    {{ batch_prediction_analysis.high_risk_percent }}%
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ================================== -->
+                    <!-- STATUT OPÉRATIONNEL -->
+                    <!-- ================================== -->
+
+                    <div class="border-top mt-4 pt-3">
+
+                        <div
+                            class="
+                                d-flex
+                                flex-wrap
+                                gap-3
+                                small
+                            "
+                        >
+
+                            <span>
+                                <strong>
+                                    {{ batch_failure_rate }}%
+                                </strong>
+                                lots en échec
+                            </span>
+
+                            <span>
+                                <strong>
+                                    {{ batch_active_rate }}%
+                                </strong>
+                                en attente / traitement
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- NOTE -->
+        <!-- ============================================== -->
+
+        <div
+            class="
+                alert
+                alert-light
+                border
+                d-flex
+                gap-2
+                mt-4
+                mb-0
+            "
+            role="note"
+        >
+
+            <i
+                class="
+                    bi
+                    bi-info-circle
+                    text-primary
+                    mt-1
+                "
+                aria-hidden="true"
+            ></i>
+
+
+            <div class="small text-secondary">
+
+                Cette section applique le filtre de période
+                aux lots CSV. Les filtres « origine » et
+                « niveau de risque » du haut du dashboard
+                concernent l'analyse générale des prédictions
+                et ne masquent pas les statistiques
+                opérationnelles des imports.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

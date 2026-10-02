@@ -1,0 +1,97 @@
+<div class="visually-hidden">
+
+    <!-- ================================================== -->
+    <!-- RISQUES -->
+    <!-- ================================================== -->
+
+    <p id="riskChartDescription">
+        Le graphique contient
+        {{ low_risk_count }}
+        prédiction{{ low_risk_count|pluralize:"s" }}
+        à risque faible,
+        {{ medium_risk_count }}
+        à risque modéré
+        et
+        {{ high_risk_count }}
+        à risque élevé.
+    </p>
+
+
+    <!-- ================================================== -->
+    <!-- DÉCISION -->
+    <!-- ================================================== -->
+
+    <p id="predictionDecisionChartDescription">
+        Sur
+        {{ total_predictions }}
+        prédiction{{ total_predictions|pluralize:"s" }},
+        {{ churn_count }}
+        sont classées comme départ probable
+        et
+        {{ no_churn_count }}
+        comme absence de départ probable.
+    </p>
+
+
+    <!-- ================================================== -->
+    <!-- ACTIVITÉ -->
+    <!-- ================================================== -->
+
+    <p id="activityChartDescription">
+        Ce graphique présente l'évolution quotidienne
+        des prédictions et des départs probables sur
+        {{ selected_period_label|lower }}.
+        Les valeurs détaillées sont accessibles
+        dans le tableau situé sous le graphique.
+    </p>
+
+
+    <!-- ================================================== -->
+    <!-- SOURCES -->
+    <!-- ================================================== -->
+
+    <p id="predictionSourceChartDescription">
+        {{ individual_prediction_count }}
+        prédiction{{ individual_prediction_count|pluralize:"s" }}
+        proviennent du formulaire manuel
+        et
+        {{ batch_prediction_count }}
+        des imports CSV.
+    </p>
+
+
+    <!-- ================================================== -->
+    <!-- STATUT DES LOTS -->
+    <!-- ================================================== -->
+
+    <p id="batchStatusChartDescription">
+        Les imports comprennent
+        {{ completed_batches }}
+        lot{{ completed_batches|pluralize:"s" }}
+        terminé{{ completed_batches|pluralize:"s" }},
+        {{ failed_batches }}
+        en échec,
+        {{ pending_batches }}
+        en attente
+        et
+        {{ processing_batches_only }}
+        en cours de traitement.
+    </p>
+
+
+    <!-- ================================================== -->
+    <!-- RISQUE BATCH -->
+    <!-- ================================================== -->
+
+    <p id="batchRiskChartDescription">
+        Parmi les prédictions issues des imports CSV,
+        {{ batch_prediction_analysis.low_risk_count }}
+        présentent un risque faible,
+        {{ batch_prediction_analysis.medium_risk_count }}
+        un risque modéré
+        et
+        {{ batch_prediction_analysis.high_risk_count }}
+        un risque élevé.
+    </p>
+
+</div>

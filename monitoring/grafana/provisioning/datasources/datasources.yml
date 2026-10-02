@@ -1,0 +1,39 @@
+apiVersion: 1
+
+
+datasources:
+
+  # ==========================================================
+  # PROMETHEUS
+  # ==========================================================
+
+  - name: Prometheus
+
+    uid: prometheus
+
+    type: prometheus
+
+    access: proxy
+
+    url: http://prometheus:9090
+
+    isDefault: true
+
+    editable: false
+
+
+  # ==========================================================
+  # LOKI
+  # ==========================================================
+
+  - name: Loki
+
+    uid: loki
+
+    type: loki
+
+    access: proxy
+
+    url: http://loki:3100
+
+    editable: false

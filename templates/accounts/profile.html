@@ -1,0 +1,621 @@
+{% extends "base.html" %}
+
+{% block title %}
+Mon profil | PredictAI
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- ================================================== -->
+    <!-- EN-TÊTE -->
+    <!-- ================================================== -->
+
+    <div
+        class="
+            d-flex
+            flex-column
+            flex-md-row
+            justify-content-between
+            align-items-md-center
+            gap-3
+            mb-4
+        "
+    >
+
+        <div>
+
+            <p class="text-primary fw-semibold small mb-1">
+                MON COMPTE
+            </p>
+
+            <h1 class="h3 fw-bold mb-1">
+                Mon profil
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Gérez vos informations personnelles
+                et la sécurité de votre compte.
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'dashboard:dashboard' %}"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Retour au dashboard
+        </a>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- MESSAGES -->
+    <!-- ================================================== -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div
+                class="
+                    alert
+                    alert-{{ message.tags|default:'success' }}
+                    alert-dismissible
+                    fade
+                    show
+                "
+                role="alert"
+            >
+
+                {{ message }}
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Fermer"
+                ></button>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- RÉSUMÉ UTILISATEUR -->
+    <!-- ================================================== -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <div
+                class="
+                    d-flex
+                    flex-column
+                    flex-md-row
+                    align-items-md-center
+                    gap-4
+                "
+            >
+
+                <div
+                    class="
+                        rounded-circle
+                        bg-primary-subtle
+                        text-primary
+                        d-flex
+                        align-items-center
+                        justify-content-center
+                        flex-shrink-0
+                    "
+                    style="
+                        width: 82px;
+                        height: 82px;
+                    "
+                >
+                    <i class="bi bi-person-fill fs-2"></i>
+                </div>
+
+
+                <div class="flex-grow-1">
+
+                    <h2 class="h4 fw-bold mb-1">
+
+                        {% if user.first_name or user.last_name %}
+
+                            {{ user.first_name }}
+                            {{ user.last_name }}
+
+                        {% else %}
+
+                            Utilisateur PredictAI
+
+                        {% endif %}
+
+                    </h2>
+
+                    <p class="text-secondary mb-2">
+                        {{ user.email }}
+                    </p>
+
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <span class="badge text-bg-primary">
+                            {{ user.get_role_display }}
+                        </span>
+
+                        {% if user.is_active %}
+
+                            <span class="badge text-bg-success">
+                                Compte actif
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge text-bg-danger">
+                                Compte désactivé
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="text-md-end">
+
+                    <div class="small text-secondary">
+                        Membre depuis
+                    </div>
+
+                    <strong>
+                        {{ user.created_at|date:"d/m/Y" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- STATISTIQUES DU COMPTE -->
+    <!-- ================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-2">
+                        Prédictions totales
+                    </p>
+
+                    <div class="h2 fw-bold mb-0">
+                        {{ total_predictions }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-2">
+                        Prédictions manuelles
+                    </p>
+
+                    <div class="h2 fw-bold mb-0">
+                        {{ individual_predictions }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-2">
+                        Clients via CSV
+                    </p>
+
+                    <div class="h2 fw-bold mb-0">
+                        {{ batch_predictions }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-2">
+                        Imports CSV
+                    </p>
+
+                    <div class="h2 fw-bold mb-0">
+                        {{ total_batches }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- ================================================== -->
+        <!-- MODIFICATION PROFIL -->
+        <!-- ================================================== -->
+
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white border-0 p-4 pb-0">
+
+                    <h2 class="h5 fw-semibold mb-1">
+                        Informations personnelles
+                    </h2>
+
+                    <p class="text-secondary small mb-0">
+                        Modifiez les informations associées
+                        à votre compte.
+                    </p>
+
+                </div>
+
+
+                <div class="card-body p-4">
+
+                    <form
+                        method="post"
+                        action="{% url 'accounts:profile' %}"
+                        novalidate
+                    >
+
+                        {% csrf_token %}
+
+
+                        {% if profile_form.non_field_errors %}
+
+                            <div class="alert alert-danger">
+                                {{ profile_form.non_field_errors }}
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label
+                                    for="{{ profile_form.first_name.id_for_label }}"
+                                    class="form-label fw-medium"
+                                >
+                                    Prénom
+                                </label>
+
+                                {{ profile_form.first_name }}
+
+                                {% for error in profile_form.first_name.errors %}
+
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label
+                                    for="{{ profile_form.last_name.id_for_label }}"
+                                    class="form-label fw-medium"
+                                >
+                                    Nom
+                                </label>
+
+                                {{ profile_form.last_name }}
+
+                                {% for error in profile_form.last_name.errors %}
+
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label
+                                    for="{{ profile_form.email.id_for_label }}"
+                                    class="form-label fw-medium"
+                                >
+                                    Adresse e-mail
+                                </label>
+
+                                {{ profile_form.email }}
+
+                                {% for error in profile_form.email.errors %}
+
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="alert alert-light border mt-4 mb-4">
+
+                            <div class="d-flex gap-2">
+
+                                <i class="bi bi-shield-lock text-primary"></i>
+
+                                <small class="text-secondary">
+                                    Votre rôle
+                                    <strong>
+                                        {{ user.get_role_display }}
+                                    </strong>
+                                    est géré par PredictAI
+                                    et ne peut pas être modifié
+                                    depuis votre profil.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            <i class="bi bi-check2 me-1"></i>
+                            Enregistrer les modifications
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================== -->
+        <!-- SÉCURITÉ -->
+        <!-- ================================================== -->
+
+        <div class="col-lg-5">
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white border-0 p-4 pb-0">
+
+                    <h2 class="h5 fw-semibold mb-1">
+                        Sécurité
+                    </h2>
+
+                    <p class="text-secondary small mb-0">
+                        Modifiez votre mot de passe.
+                    </p>
+
+                </div>
+
+
+                <div class="card-body p-4">
+
+                    <form
+                        method="post"
+                        action="{% url 'accounts:change_password' %}"
+                        novalidate
+                    >
+
+                        {% csrf_token %}
+
+
+                        {% if password_form.non_field_errors %}
+
+                            <div class="alert alert-danger">
+                                {{ password_form.non_field_errors }}
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="mb-3">
+
+                            <label
+                                for="{{ password_form.old_password.id_for_label }}"
+                                class="form-label fw-medium"
+                            >
+                                Mot de passe actuel
+                            </label>
+
+                            {{ password_form.old_password }}
+
+                            {% for error in password_form.old_password.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label
+                                for="{{ password_form.new_password1.id_for_label }}"
+                                class="form-label fw-medium"
+                            >
+                                Nouveau mot de passe
+                            </label>
+
+                            {{ password_form.new_password1 }}
+
+                            {% for error in password_form.new_password1.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="mb-4">
+
+                            <label
+                                for="{{ password_form.new_password2.id_for_label }}"
+                                class="form-label fw-medium"
+                            >
+                                Confirmer le nouveau mot de passe
+                            </label>
+
+                            {{ password_form.new_password2 }}
+
+                            {% for error in password_form.new_password2.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="btn btn-outline-primary w-100"
+                        >
+                            <i class="bi bi-key me-1"></i>
+                            Changer mon mot de passe
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- DERNIÈRE ACTIVITÉ -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex gap-3">
+
+                        <div
+                            class="
+                                rounded-3
+                                bg-info-subtle
+                                text-info-emphasis
+                                d-flex
+                                align-items-center
+                                justify-content-center
+                                flex-shrink-0
+                            "
+                            style="
+                                width: 46px;
+                                height: 46px;
+                            "
+                        >
+                            <i class="bi bi-activity"></i>
+                        </div>
+
+
+                        <div>
+
+                            <p class="text-secondary small mb-1">
+                                Dernière activité d'analyse
+                            </p>
+
+                            {% if last_activity %}
+
+                                <strong>
+                                    {{ last_activity|date:"d/m/Y à H:i" }}
+                                </strong>
+
+                            {% else %}
+
+                                <strong>
+                                    Aucune analyse
+                                </strong>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

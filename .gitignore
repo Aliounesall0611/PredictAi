@@ -80,3 +80,11 @@ Thumbs.db
 
 *.log
 logs/
+
+# MLFLOW LOCAL
+mlflow.db
+mlruns/
+mlartifacts/
+
+.env.docker
+.env.production

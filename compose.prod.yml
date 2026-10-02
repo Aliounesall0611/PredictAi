@@ -1,0 +1,339 @@
+name: predictai-prod
+
+
+x-app-common: &app-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+  env_file:
+    - ${PREDICTAI_ENV_FILE:-.env.docker}
+
+  environment:
+    POSTGRES_HOST: db
+    POSTGRES_PORT: "5432"
+
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+
+    MLFLOW_TRACKING_URI: http://mlflow:5050
+
+    PREDICTAI_ENV: production
+
+    DEBUG: "false"
+
+    PREDICTAI_CACHE_BACKEND: redis
+
+    PREDICTAI_CACHE_URL: redis://redis:6379/1
+
+    PREDICTAI_RATE_LIMIT_ENABLED: "true"
+
+    PREDICTAI_MODEL_SOURCE: mlflow
+
+    PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL: "true"
+
+    PREDICTAI_TRUST_PROXY_HEADERS: "true"
+
+  depends_on:
+    db:
+      condition: service_healthy
+
+    redis:
+      condition: service_healthy
+
+  volumes:
+    - media_data:/app/media
+
+    - mlflow_artifacts:/mlflow/artifacts
+
+
+services:
+
+  # ==========================================================
+  # POSTGRESQL
+  # ==========================================================
+
+  db:
+    image: postgres:17-alpine
+
+    restart: always
+
+    env_file:
+      - .env.docker
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+      - ./docker/postgres/10-create-mlflow.sql:/docker-entrypoint-initdb.d/10-create-mlflow.sql:ro
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"
+        ]
+
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+      start_period: 10s
+
+
+  # ==========================================================
+  # REDIS
+  # ==========================================================
+
+  redis:
+    image: redis:7.4-alpine
+
+    restart: always
+
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes"
+      ]
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "redis-cli",
+          "ping"
+        ]
+
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+
+  # ==========================================================
+  # MLFLOW
+  # ==========================================================
+
+  mlflow:
+    <<: *app-common
+
+    restart: always
+
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+
+      WAIT_FOR_DB: "1"
+      WAIT_FOR_REDIS: "0"
+
+      RUN_MIGRATIONS: "0"
+      RUN_COLLECTSTATIC: "0"
+      RUN_DJANGO_CHECK: "0"
+
+      PREDICTAI_ENV: production
+
+    command: >
+      sh -c "
+      mlflow server
+      --host 0.0.0.0
+      --port 5050
+      --backend-store-uri
+      postgresql+psycopg://$${POSTGRES_USER}:$${POSTGRES_PASSWORD}@db:5432/mlflow
+      --default-artifact-root
+      /mlflow/artifacts
+      "
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    volumes:
+      - mlflow_artifacts:/mlflow/artifacts
+
+    expose:
+      - "5050"
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:5050/health || exit 1"
+        ]
+
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+      start_period: 20s
+
+
+  # ==========================================================
+  # DJANGO / GUNICORN
+  # ==========================================================
+
+  web:
+    <<: *app-common
+
+    restart: always
+
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+
+      MLFLOW_TRACKING_URI: http://mlflow:5050
+
+      PREDICTAI_ENV: production
+
+      DEBUG: "false"
+
+      PREDICTAI_CACHE_BACKEND: redis
+
+      PREDICTAI_CACHE_URL: redis://redis:6379/1
+
+      PREDICTAI_RATE_LIMIT_ENABLED: "true"
+
+      PREDICTAI_MODEL_SOURCE: mlflow
+
+      PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL: "true"
+
+      PREDICTAI_TRUST_PROXY_HEADERS: "true"
+
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus-multiproc
+
+      WAIT_FOR_DB: "1"
+      WAIT_FOR_REDIS: "1"
+
+      RUN_MIGRATIONS: "1"
+
+      RUN_COLLECTSTATIC: "1"
+
+      RUN_DJANGO_CHECK: "1"
+
+    command:
+      [
+      "gunicorn",
+      "-c",
+      "gunicorn.conf.py",
+      "config.wsgi:application"
+      ]
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:8000/health/live/ || exit 1"
+        ]
+
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+      start_period: 30s
+
+
+  # ==========================================================
+  # CELERY
+  # ==========================================================
+
+  celery:
+    <<: *app-common
+
+    restart: always
+
+    environment:
+      POSTGRES_HOST: db
+
+      REDIS_HOST: redis
+
+      MLFLOW_TRACKING_URI: http://mlflow:5050
+
+      PREDICTAI_ENV: production
+
+      DEBUG: "false"
+
+      PREDICTAI_CACHE_BACKEND: redis
+
+      PREDICTAI_CACHE_URL: redis://redis:6379/1
+
+      PREDICTAI_MODEL_SOURCE: mlflow
+
+      PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL: "true"
+
+      WAIT_FOR_DB: "1"
+      WAIT_FOR_REDIS: "1"
+
+      RUN_MIGRATIONS: "0"
+      RUN_COLLECTSTATIC: "0"
+      RUN_DJANGO_CHECK: "1"
+
+    command:
+      [
+        "celery",
+        "-A",
+        "config",
+        "worker",
+        "--loglevel=info"
+      ]
+
+
+  # ==========================================================
+  # CELERY BEAT
+  # ==========================================================
+
+  celery-beat:
+    <<: *app-common
+
+    restart: always
+
+    environment:
+      POSTGRES_HOST: db
+
+      REDIS_HOST: redis
+
+      PREDICTAI_ENV: production
+
+      DEBUG: "false"
+
+      PREDICTAI_CACHE_BACKEND: redis
+
+      PREDICTAI_CACHE_URL: redis://redis:6379/1
+
+      WAIT_FOR_DB: "1"
+      WAIT_FOR_REDIS: "1"
+
+      RUN_MIGRATIONS: "0"
+      RUN_COLLECTSTATIC: "0"
+      RUN_DJANGO_CHECK: "1"
+
+    command:
+      [
+        "celery",
+        "-A",
+        "config",
+        "beat",
+        "--loglevel=info",
+        "--schedule=/tmp/celerybeat-schedule"
+      ]
+
+
+# ============================================================
+# VOLUMES
+# ============================================================
+
+volumes:
+
+  postgres_data:
+
+  redis_data:
+
+  media_data:
+
+  mlflow_artifacts:

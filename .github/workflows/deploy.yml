@@ -1,0 +1,97 @@
+name: PredictAI Production Deploy
+
+
+on:
+
+  workflow_dispatch:
+
+  push:
+
+    branches:
+
+      - main
+
+    paths-ignore:
+
+      - "README.md"
+
+      - "docs/**"
+
+
+permissions:
+
+  contents: read
+
+
+concurrency:
+
+  group: predictai-production
+
+  cancel-in-progress: false
+
+
+jobs:
+
+  deploy:
+
+    name: Deploy production
+
+    runs-on: ubuntu-latest
+
+    environment:
+
+      name: production
+
+
+    steps:
+
+      # ======================================================
+      # SSH
+      # ======================================================
+
+      - name: Configure SSH
+
+        env:
+
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+
+          PROD_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+
+        run: |
+
+          mkdir -p ~/.ssh
+
+          chmod 700 ~/.ssh
+
+          printf '%s\n' \
+            "$PROD_SSH_KEY" \
+            > ~/.ssh/id_ed25519
+
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' \
+            "$PROD_KNOWN_HOSTS" \
+            > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/known_hosts
+
+
+      # ======================================================
+      # DEPLOY
+      # ======================================================
+
+      - name: Deploy PredictAI
+
+        env:
+
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+
+          PROD_USER: ${{ secrets.PROD_USER }}
+
+          PROD_PATH: ${{ secrets.PROD_PATH }}
+
+        run: |
+
+          ssh \
+            "${PROD_USER}@${PROD_HOST}" \
+            "cd '${PROD_PATH}' && ./deploy/deploy.sh"

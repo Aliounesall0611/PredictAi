@@ -1,0 +1,19 @@
+{
+    "model_name": "XGBoost Tuned",
+    "version": "1.0.0",
+    "threshold": 0.30000000000000004,
+    "validation_roc_auc": 0.8503842967599412,
+    "test_metrics": {
+        "accuracy": 0.7701040681173131,
+        "precision": 0.5497382198952879,
+        "recall": 0.7473309608540926,
+        "f1": 0.6334841628959276,
+        "roc_auc": 0.8401603257878709
+    },
+    "confusion_matrix": {
+        "tn": 604,
+        "fp": 172,
+        "fn": 71,
+        "tp": 210
+    }
+}

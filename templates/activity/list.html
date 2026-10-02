@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Journal d'activité | PredictAI
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div
+        class="
+            d-flex
+            flex-column
+            flex-lg-row
+            justify-content-between
+            align-items-lg-center
+            gap-3
+            mb-4
+        "
+    >
+
+        <div>
+
+            <p class="text-primary fw-semibold small mb-1">
+                TRAÇABILITÉ
+            </p>
+
+            <h1 class="h3 fw-bold mb-1">
+                Journal d'activité
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Consultez les principales actions
+                réalisées sur votre compte PredictAI.
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'notifications:list' %}"
+            class="btn btn-outline-primary"
+        >
+            <i
+                class="bi bi-bell me-1"
+                aria-hidden="true"
+            ></i>
+
+            Notifications
+        </a>
+
+    </div>
+
+
+    <!-- FILTRES -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <form method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label
+                            for="activity-search"
+                            class="form-label fw-medium"
+                        >
+                            Recherche
+                        </label>
+
+                        <input
+                            type="search"
+                            id="activity-search"
+                            name="q"
+                            value="{{ search_query }}"
+                            class="form-control"
+                            maxlength="100"
+                            placeholder="
+                                Événement, objet,
+                                description...
+                            "
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label
+                            for="activity-category"
+                            class="form-label fw-medium"
+                        >
+                            Catégorie
+                        </label>
+
+                        <select
+                            id="activity-category"
+                            name="category"
+                            class="form-select"
+                        >
+
+                            <option
+                                value="all"
+                                {% if current_category == "all" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Toutes les catégories
+                            </option>
+
+                            {% for value, label in category_choices %}
+
+                                <option
+                                    value="{{ value }}"
+                                    {% if current_category == value %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ label }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div
+                        class="
+                            col-md-2
+                            d-grid
+                            align-self-end
+                        "
+                    >
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Filtrer
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- JOURNAL -->
+
+    <div class="card border-0 shadow-sm">
+
+        {% if page_obj.object_list %}
+
+            <div class="table-responsive">
+
+                <table
+                    class="
+                        table
+                        table-hover
+                        align-middle
+                        mb-0
+                    "
+                >
+
+                    <caption class="visually-hidden">
+                        Journal personnel des événements PredictAI
+                    </caption>
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th class="ps-4">
+                                Date
+                            </th>
+
+                            <th>
+                                Catégorie
+                            </th>
+
+                            <th>
+                                Événement
+                            </th>
+
+                            <th>
+                                Description
+                            </th>
+
+                            <th>
+                                Ressource
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for log in page_obj %}
+
+                            <tr>
+
+                                <td class="ps-4">
+
+                                    <div class="fw-medium">
+                                        {{ log.created_at|date:"d/m/Y" }}
+                                    </div>
+
+                                    <small class="text-secondary">
+                                        {{ log.created_at|date:"H:i:s" }}
+                                    </small>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="
+                                            badge
+                                            text-bg-light
+                                            border
+                                        "
+                                    >
+                                        {{ log.get_category_display }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <code>
+                                        {{ log.event }}
+                                    </code>
+
+                                </td>
+
+
+                                <td
+                                    style="
+                                        min-width: 280px;
+                                        white-space: normal;
+                                    "
+                                >
+                                    {{ log.description }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if log.object_type %}
+
+                                        <span class="fw-medium">
+                                            {{ log.object_type }}
+                                        </span>
+
+                                        {% if log.object_id %}
+
+                                            <small
+                                                class="
+                                                    d-block
+                                                    text-secondary
+                                                "
+                                            >
+                                                #{{ log.object_id }}
+                                            </small>
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        <span class="text-secondary">
+                                            —
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% if page_obj.paginator.num_pages > 1 %}
+
+                <div
+                    class="
+                        d-flex
+                        justify-content-between
+                        align-items-center
+                        flex-wrap
+                        gap-3
+                        p-4
+                        border-top
+                    "
+                >
+
+                    <span class="text-secondary small">
+                        Page
+                        {{ page_obj.number }}
+                        sur
+                        {{ page_obj.paginator.num_pages }}
+                    </span>
+
+
+                    <nav aria-label="Pagination du journal">
+
+                        <ul class="pagination pagination-sm mb-0">
+
+                            {% if page_obj.has_previous %}
+
+                                <li class="page-item">
+
+                                    <a
+                                        class="page-link"
+                                        href="?category={{ current_category }}&q={{ search_query|urlencode }}&page={{ page_obj.previous_page_number }}"
+                                    >
+                                        Précédent
+                                    </a>
+
+                                </li>
+
+                            {% endif %}
+
+
+                            {% if page_obj.has_next %}
+
+                                <li class="page-item">
+
+                                    <a
+                                        class="page-link"
+                                        href="?category={{ current_category }}&q={{ search_query|urlencode }}&page={{ page_obj.next_page_number }}"
+                                    >
+                                        Suivant
+                                    </a>
+
+                                </li>
+
+                            {% endif %}
+
+                        </ul>
+
+                    </nav>
+
+                </div>
+
+            {% endif %}
+
+
+        {% else %}
+
+            <div class="text-center py-5 px-3">
+
+                <i
+                    class="
+                        bi
+                        bi-clock-history
+                        fs-1
+                        text-secondary
+                    "
+                    aria-hidden="true"
+                ></i>
+
+                <h2 class="h5 fw-semibold mt-3">
+                    Aucun événement
+                </h2>
+
+                <p class="text-secondary mb-0">
+                    Le journal ne contient aucun
+                    événement correspondant à ces critères.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

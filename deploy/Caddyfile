@@ -1,0 +1,43 @@
+{
+    email {$TLS_EMAIL}
+}
+
+
+{$APP_DOMAIN} {
+
+    # ========================================================
+    # COMPRESSION
+    # ========================================================
+
+    encode zstd gzip
+
+
+    # ========================================================
+    # ENDPOINTS INTERNES INTERDITS PUBLIQUEMENT
+    # ========================================================
+
+    @internal_metrics path /metrics /metrics/*
+
+    respond @internal_metrics 404
+
+
+    @internal_ready path /health/ready /health/ready/*
+
+    respond @internal_ready 404
+
+
+    # ========================================================
+    # HEADERS PROXY
+    # ========================================================
+
+    header {
+        -Server
+    }
+
+
+    # ========================================================
+    # REVERSE PROXY DJANGO
+    # ========================================================
+
+    reverse_proxy web:8000
+}

@@ -1,0 +1,518 @@
+<div class="card border-0 shadow-sm h-100">
+
+    <div class="card-body p-4">
+
+        <!-- ============================================== -->
+        <!-- EN-TÊTE -->
+        <!-- ============================================== -->
+
+        <div class="mb-4">
+
+            <h3 class="h5 fw-semibold mb-1">
+                Lecture du profil de risque
+            </h3>
+
+            <p class="text-secondary small mb-0">
+                Indicateurs complémentaires calculés
+                sur le périmètre actuellement filtré.
+            </p>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- INDICATEURS -->
+        <!-- ============================================== -->
+
+        <div class="row g-3 mb-4">
+
+            <!-- ========================================== -->
+            <!-- NIVEAU DOMINANT -->
+            <!-- ========================================== -->
+
+            <div class="col-md-4">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-3
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            align-items-center
+                            gap-2
+                            mb-2
+                        "
+                    >
+
+                        <i
+                            class="
+                                bi
+                                bi-bar-chart
+                                text-primary
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        <span class="text-secondary small">
+                            Niveau le plus représenté
+                        </span>
+
+                    </div>
+
+
+                    <div class="mb-2">
+
+                        <span
+                            class="
+                                badge
+                                {{ dominant_risk.badge_class }}
+                            "
+                        >
+                            <i
+                                class="
+                                    bi
+                                    {{ dominant_risk.icon }}
+                                    me-1
+                                "
+                                aria-hidden="true"
+                            ></i>
+
+                            {{ dominant_risk.label }}
+                        </span>
+
+                    </div>
+
+
+                    {% if dominant_risk_is_tie %}
+
+                        <small class="text-secondary">
+                            Plusieurs catégories ont
+                            le même volume maximal.
+                        </small>
+
+                    {% else %}
+
+                        <div class="fw-semibold">
+                            {{ dominant_risk.count }}
+                            prédiction{{ dominant_risk.count|pluralize:"s" }}
+                        </div>
+
+                        <small class="text-secondary">
+                            {{ dominant_risk.percent }}%
+                            du périmètre analysé
+                        </small>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- MODÉRÉ + ÉLEVÉ -->
+            <!-- ========================================== -->
+
+            <div class="col-md-4">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-3
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            align-items-center
+                            gap-2
+                            mb-2
+                        "
+                    >
+
+                        <i
+                            class="
+                                bi
+                                bi-exclamation-diamond
+                                text-warning
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        <span class="text-secondary small">
+                            Risque modéré ou élevé
+                        </span>
+
+                    </div>
+
+
+                    <div class="h4 fw-bold mb-1">
+                        {{ medium_or_high_risk_count }}
+                    </div>
+
+                    <small class="text-secondary">
+                        {{ medium_or_high_risk_percent }}%
+                        des prédictions analysées
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- COMPARAISON ÉLEVÉ / FAIBLE -->
+            <!-- ========================================== -->
+
+            <div class="col-md-4">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-3
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            align-items-center
+                            gap-2
+                            mb-2
+                        "
+                    >
+
+                        <i
+                            class="
+                                bi
+                                bi-arrow-left-right
+                                text-primary
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        <span class="text-secondary small">
+                            Élevé vs faible
+                        </span>
+
+                    </div>
+
+
+                    {% if high_low_comparison == "high" %}
+
+                        <div class="fw-semibold text-danger mb-1">
+                            +{{ high_low_difference_abs }}
+                            côté risque élevé
+                        </div>
+
+                        <small class="text-secondary">
+                            Le niveau élevé compte
+                            {{ high_low_difference_abs }}
+                            prédiction{{ high_low_difference_abs|pluralize:"s" }}
+                            de plus que le niveau faible.
+                        </small>
+
+                    {% elif high_low_comparison == "low" %}
+
+                        <div class="fw-semibold text-success mb-1">
+                            +{{ high_low_difference_abs }}
+                            côté risque faible
+                        </div>
+
+                        <small class="text-secondary">
+                            Le niveau faible compte
+                            {{ high_low_difference_abs }}
+                            prédiction{{ high_low_difference_abs|pluralize:"s" }}
+                            de plus que le niveau élevé.
+                        </small>
+
+                    {% else %}
+
+                        <div class="fw-semibold mb-1">
+                            Volumes identiques
+                        </div>
+
+                        <small class="text-secondary">
+                            Les niveaux faible et élevé
+                            comptent le même nombre
+                            de prédictions.
+                        </small>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- RÉPARTITION DÉTAILLÉE -->
+        <!-- ============================================== -->
+
+        <div class="border-top pt-4">
+
+            <div
+                class="
+                    d-flex
+                    flex-column
+                    flex-sm-row
+                    justify-content-between
+                    gap-2
+                    mb-3
+                "
+            >
+
+                <div>
+
+                    <h4 class="h6 fw-semibold mb-1">
+                        Répartition détaillée
+                    </h4>
+
+                    <p class="text-secondary small mb-0">
+                        Volume et part de chaque niveau.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="row g-3">
+
+                <!-- FAIBLE -->
+
+                <div class="col-sm-4">
+
+                    <div
+                        class="
+                            bg-success-subtle
+                            rounded-3
+                            p-3
+                        "
+                    >
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                align-items-center
+                                gap-2
+                            "
+                        >
+
+                            <span class="small fw-medium">
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-shield-check
+                                        text-success
+                                        me-1
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                                Faible
+
+                            </span>
+
+                            <strong>
+                                {{ low_risk_count }}
+                            </strong>
+
+                        </div>
+
+
+                        <div
+                            class="
+                                text-success-emphasis
+                                fw-semibold
+                                mt-2
+                            "
+                        >
+                            {{ low_risk_percent }}%
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MODÉRÉ -->
+
+                <div class="col-sm-4">
+
+                    <div
+                        class="
+                            bg-warning-subtle
+                            rounded-3
+                            p-3
+                        "
+                    >
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                align-items-center
+                                gap-2
+                            "
+                        >
+
+                            <span class="small fw-medium">
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-exclamation-circle
+                                        text-warning
+                                        me-1
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                                Modéré
+
+                            </span>
+
+                            <strong>
+                                {{ medium_risk_count }}
+                            </strong>
+
+                        </div>
+
+
+                        <div
+                            class="
+                                text-warning-emphasis
+                                fw-semibold
+                                mt-2
+                            "
+                        >
+                            {{ medium_risk_percent }}%
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ÉLEVÉ -->
+
+                <div class="col-sm-4">
+
+                    <div
+                        class="
+                            bg-danger-subtle
+                            rounded-3
+                            p-3
+                        "
+                    >
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                align-items-center
+                                gap-2
+                            "
+                        >
+
+                            <span class="small fw-medium">
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-exclamation-triangle
+                                        text-danger
+                                        me-1
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                                Élevé
+
+                            </span>
+
+                            <strong>
+                                {{ high_risk_count }}
+                            </strong>
+
+                        </div>
+
+
+                        <div
+                            class="
+                                text-danger-emphasis
+                                fw-semibold
+                                mt-2
+                            "
+                        >
+                            {{ high_risk_percent }}%
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- NOTE D'INTERPRÉTATION -->
+        <!-- ============================================== -->
+
+        <div
+            class="
+                alert
+                alert-light
+                border
+                d-flex
+                gap-2
+                mt-4
+                mb-0
+            "
+            role="note"
+        >
+
+            <i
+                class="
+                    bi
+                    bi-info-circle
+                    text-primary
+                    mt-1
+                "
+                aria-hidden="true"
+            ></i>
+
+
+            <div class="small text-secondary">
+
+                Les niveaux de risque décrivent
+                les catégories produites par le modèle
+                pour les prédictions sélectionnées.
+                Ils ne garantissent pas qu'un départ
+                client se produira réellement.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

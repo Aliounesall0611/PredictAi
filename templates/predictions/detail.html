@@ -1,0 +1,1058 @@
+{% extends "base.html" %}
+
+{% block title %}
+Détail d'une prédiction | PredictAI
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- ================================================== -->
+    <!-- RETOUR -->
+    <!-- ================================================== -->
+
+    <div class="mb-4">
+        <a
+            href="{% url 'predictions:history' %}"
+            class="text-decoration-none"
+        >
+            <i
+                class="bi bi-arrow-left me-1"
+                aria-hidden="true"
+            ></i>
+            Retour à l'historique
+        </a>
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- RÉSULTAT + PROFIL -->
+    <!-- ================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- ============================================== -->
+        <!-- RÉSULTAT -->
+        <!-- ============================================== -->
+
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="text-center">
+
+                        <div
+                            class="
+                                rounded-circle
+                                bg-body-tertiary
+                                d-inline-flex
+                                align-items-center
+                                justify-content-center
+                                mb-3
+                            "
+                            style="
+                                width: 80px;
+                                height: 80px;
+                            "
+                        >
+                            {% if prediction.prediction == 1 %}
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-person-x
+                                        fs-2
+                                        text-danger
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                            {% else %}
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-person-check
+                                        fs-2
+                                        text-success
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                            {% endif %}
+                        </div>
+
+
+                        <p
+                            class="
+                                text-secondary
+                                small
+                                mb-1
+                            "
+                        >
+                            Probabilité de départ
+                        </p>
+
+
+                        <div
+                            class="
+                                display-5
+                                fw-bold
+                                mb-3
+                            "
+                        >
+                            {{ prediction.probability_percent }}%
+                        </div>
+
+
+                        <span
+                            class="
+                                badge
+                                {{ prediction.prediction_badge_class }}
+                                px-3
+                                py-2
+                            "
+                        >
+                            {{ prediction.prediction_display_fr }}
+                        </span>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-center
+                            gap-3
+                            mb-3
+                        "
+                    >
+                        <span class="text-secondary">
+                            Niveau de risque
+                        </span>
+
+                        <span
+                            class="
+                                badge
+                                {{ prediction.risk_badge_class }}
+                            "
+                        >
+                            {{ prediction.get_risk_level_display }}
+                        </span>
+                    </div>
+
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                            mb-3
+                        "
+                    >
+                        <span class="text-secondary">
+                            Seuil
+                        </span>
+
+                        <strong>
+                            {{ prediction.threshold|floatformat:2 }}
+                        </strong>
+                    </div>
+
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                            mb-3
+                        "
+                    >
+                        <span class="text-secondary">
+                            Modèle
+                        </span>
+
+                        <strong class="text-end">
+                            {{ prediction.model_name }}
+                        </strong>
+                    </div>
+
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                            mb-3
+                        "
+                    >
+                        <span class="text-secondary">
+                            Version
+                        </span>
+
+                        <strong>
+                            {{ prediction.model_version }}
+                        </strong>
+                    </div>
+
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                        "
+                    >
+                        <span class="text-secondary">
+                            Date
+                        </span>
+
+                        <strong class="text-end">
+                            {{ prediction.created_at|date:"d/m/Y H:i" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- PROFIL ANALYSÉ -->
+        <!-- ============================================== -->
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div
+                    class="
+                        card-header
+                        bg-white
+                        p-4
+                    "
+                >
+                    <div
+                        class="
+                            d-flex
+                            align-items-start
+                            gap-3
+                        "
+                    >
+
+                        <div
+                            class="
+                                rounded-3
+                                bg-primary-subtle
+                                text-primary
+                                d-inline-flex
+                                align-items-center
+                                justify-content-center
+                                flex-shrink-0
+                            "
+                            style="
+                                width: 42px;
+                                height: 42px;
+                            "
+                        >
+                            <i
+                                class="bi bi-person-vcard"
+                                aria-hidden="true"
+                            ></i>
+                        </div>
+
+
+                        <div>
+                            <h1 class="h5 fw-semibold mb-1">
+                                Profil analysé
+                            </h1>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-0
+                                "
+                            >
+                                Informations utilisées lors de
+                                cette prédiction.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="card-body p-4">
+
+                    <div class="row g-3">
+
+                        {% for item in input_data %}
+
+                            <div class="col-md-6">
+
+                                <div
+                                    class="
+                                        border
+                                        rounded-3
+                                        p-3
+                                        h-100
+                                    "
+                                >
+                                    <small
+                                        class="
+                                            text-secondary
+                                            d-block
+                                            mb-1
+                                        "
+                                    >
+                                        {{ item.label }}
+                                    </small>
+
+                                    <strong>
+                                        {{ item.value }}
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- EXPLICATION SHAP -->
+    <!-- ================================================== -->
+
+    <section
+        aria-labelledby="prediction-explanation-title"
+    >
+
+        <div class="card border-0 shadow-sm">
+
+            <!-- ========================================== -->
+            <!-- EN-TÊTE -->
+            <!-- ========================================== -->
+
+            <div
+                class="
+                    card-header
+                    bg-white
+                    border-0
+                    p-4
+                "
+            >
+
+                <div
+                    class="
+                        d-flex
+                        flex-column
+                        flex-md-row
+                        justify-content-between
+                        align-items-md-start
+                        gap-3
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            align-items-start
+                            gap-3
+                        "
+                    >
+
+                        <div
+                            class="
+                                rounded-3
+                                bg-primary-subtle
+                                text-primary
+                                d-inline-flex
+                                align-items-center
+                                justify-content-center
+                                flex-shrink-0
+                            "
+                            style="
+                                width: 44px;
+                                height: 44px;
+                            "
+                        >
+                            <i
+                                class="bi bi-stars"
+                                aria-hidden="true"
+                            ></i>
+                        </div>
+
+
+                        <div>
+
+                            <p
+                                class="
+                                    text-primary
+                                    fw-semibold
+                                    small
+                                    text-uppercase
+                                    mb-1
+                                "
+                            >
+                                Explicabilité du modèle
+                            </p>
+
+                            <h2
+                                id="prediction-explanation-title"
+                                class="h5 fw-semibold mb-1"
+                            >
+                                Pourquoi cette prédiction ?
+                            </h2>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-0
+                                "
+                            >
+                                Les principaux facteurs ayant
+                                influencé l'estimation du risque
+                                pour ce client.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    {% if prediction.has_explanation %}
+
+                        <span
+                            class="
+                                badge
+                                text-bg-light
+                                border
+                                px-3
+                                py-2
+                                align-self-start
+                            "
+                            title="Méthode utilisée pour expliquer la prédiction"
+                        >
+                            <i
+                                class="bi bi-diagram-3 me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Méthode SHAP
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="card-body p-4 pt-0">
+
+                {% if prediction.has_explanation %}
+
+                    <!-- ====================================== -->
+                    <!-- AIDE À L'INTERPRÉTATION -->
+                    <!-- ====================================== -->
+
+                    <div
+                        class="
+                            alert
+                            alert-light
+                            border
+                            d-flex
+                            gap-3
+                            align-items-start
+                            mb-4
+                        "
+                        role="note"
+                    >
+                        <i
+                            class="
+                                bi
+                                bi-info-circle
+                                text-primary
+                                mt-1
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        <div class="small">
+
+                            <strong>
+                                Comment lire cette analyse ?
+                            </strong>
+
+                            <div class="text-secondary mt-1">
+                                Chaque facteur indique comment une
+                                information de ce client a orienté
+                                le modèle vers un risque de départ
+                                plus élevé ou plus faible.
+                            </div>
+
+                            <div class="text-secondary mt-2">
+                                <strong class="text-body">
+                                    Influence relative :
+                                </strong>
+
+                                le pourcentage indique le poids de ce
+                                facteur parmi l'ensemble des facteurs
+                                analysés pour cette prédiction.
+                                Il ne correspond pas à une variation
+                                équivalente de la probabilité de départ.
+                            </div>
+
+                            <div class="text-secondary mt-2">
+                                Ces facteurs expliquent la décision
+                                du modèle ; ils ne prouvent pas qu'un
+                                facteur cause le départ du client.
+                            </div>
+
+                        </div>
+                    </div>
+
+
+                    <!-- ====================================== -->
+                    <!-- FACTEURS -->
+                    <!-- ====================================== -->
+
+                    <div class="row g-3">
+
+                        {% for factor in prediction.explanation_top_factors %}
+
+                            <div class="col-12">
+
+                                <article
+                                    class="
+                                        border
+                                        rounded-4
+                                        p-3
+                                        p-md-4
+                                    "
+                                >
+
+                                    <div
+                                        class="
+                                            row
+                                            g-3
+                                            align-items-start
+                                        "
+                                    >
+
+                                        <!-- ICÔNE DIRECTION -->
+
+                                        <div class="col-auto">
+
+                                            {% if factor.direction == "increase" %}
+
+                                                <div
+                                                    class="
+                                                        rounded-circle
+                                                        bg-danger-subtle
+                                                        text-danger
+                                                        d-flex
+                                                        align-items-center
+                                                        justify-content-center
+                                                    "
+                                                    style="
+                                                        width: 44px;
+                                                        height: 44px;
+                                                    "
+                                                    title="Facteur orientant le modèle vers un risque plus élevé"
+                                                >
+                                                    <i
+                                                        class="
+                                                            bi
+                                                            bi-arrow-up-right
+                                                        "
+                                                        aria-hidden="true"
+                                                    ></i>
+                                                </div>
+
+                                            {% elif factor.direction == "decrease" %}
+
+                                                <div
+                                                    class="
+                                                        rounded-circle
+                                                        bg-success-subtle
+                                                        text-success
+                                                        d-flex
+                                                        align-items-center
+                                                        justify-content-center
+                                                    "
+                                                    style="
+                                                        width: 44px;
+                                                        height: 44px;
+                                                    "
+                                                    title="Facteur orientant le modèle vers un risque plus faible"
+                                                >
+                                                    <i
+                                                        class="
+                                                            bi
+                                                            bi-arrow-down-right
+                                                        "
+                                                        aria-hidden="true"
+                                                    ></i>
+                                                </div>
+
+                                            {% else %}
+
+                                                <div
+                                                    class="
+                                                        rounded-circle
+                                                        bg-secondary-subtle
+                                                        text-secondary
+                                                        d-flex
+                                                        align-items-center
+                                                        justify-content-center
+                                                    "
+                                                    style="
+                                                        width: 44px;
+                                                        height: 44px;
+                                                    "
+                                                >
+                                                    <i
+                                                        class="bi bi-dash"
+                                                        aria-hidden="true"
+                                                    ></i>
+                                                </div>
+
+                                            {% endif %}
+
+                                        </div>
+
+
+                                        <!-- CONTENU -->
+
+                                        <div class="col">
+
+                                            <div
+                                                class="
+                                                    d-flex
+                                                    flex-column
+                                                    flex-md-row
+                                                    justify-content-between
+                                                    align-items-md-start
+                                                    gap-2
+                                                    mb-2
+                                                "
+                                            >
+
+                                                <div>
+                                                    <h3
+                                                        class="
+                                                            h6
+                                                            fw-semibold
+                                                            mb-1
+                                                        "
+                                                    >
+                                                        {{ factor.label }}
+                                                    </h3>
+
+                                                    <div
+                                                        class="
+                                                            fw-bold
+                                                            fs-5
+                                                        "
+                                                    >
+                                                        {{ factor.value }}
+                                                    </div>
+                                                </div>
+
+
+                                                <div
+                                                    class="
+                                                        d-flex
+                                                        flex-wrap
+                                                        gap-2
+                                                    "
+                                                >
+
+                                                    <!-- DIRECTION -->
+
+                                                    {% if factor.direction == "increase" %}
+
+                                                        <span
+                                                            class="
+                                                                badge
+                                                                text-bg-danger
+                                                            "
+                                                        >
+                                                            <i
+                                                                class="
+                                                                    bi
+                                                                    bi-arrow-up-right
+                                                                    me-1
+                                                                "
+                                                                aria-hidden="true"
+                                                            ></i>
+
+                                                            {{ factor.direction_label }}
+                                                        </span>
+
+                                                    {% elif factor.direction == "decrease" %}
+
+                                                        <span
+                                                            class="
+                                                                badge
+                                                                text-bg-success
+                                                            "
+                                                        >
+                                                            <i
+                                                                class="
+                                                                    bi
+                                                                    bi-arrow-down-right
+                                                                    me-1
+                                                                "
+                                                                aria-hidden="true"
+                                                            ></i>
+
+                                                            {{ factor.direction_label }}
+                                                        </span>
+
+                                                    {% else %}
+
+                                                        <span
+                                                            class="
+                                                                badge
+                                                                text-bg-secondary
+                                                            "
+                                                        >
+                                                            {{ factor.direction_label }}
+                                                        </span>
+
+                                                    {% endif %}
+
+
+                                                    <!-- IMPORTANCE -->
+
+                                                    {% if factor.importance == "high" %}
+
+                                                        <span
+                                                            class="
+                                                                badge
+                                                                bg-danger-subtle
+                                                                text-danger-emphasis
+                                                                border
+                                                                border-danger-subtle
+                                                            "
+                                                        >
+                                                            {{ factor.importance_label }}
+                                                        </span>
+
+                                                    {% elif factor.importance == "medium" %}
+
+                                                        <span
+                                                            class="
+                                                                badge
+                                                                bg-warning-subtle
+                                                                text-warning-emphasis
+                                                                border
+                                                                border-warning-subtle
+                                                            "
+                                                        >
+                                                            {{ factor.importance_label }}
+                                                        </span>
+
+                                                    {% else %}
+
+                                                        <span
+                                                            class="
+                                                                badge
+                                                                bg-secondary-subtle
+                                                                text-secondary-emphasis
+                                                                border
+                                                            "
+                                                        >
+                                                            {{ factor.importance_label }}
+                                                        </span>
+
+                                                    {% endif %}
+
+                                                </div>
+
+                                            </div>
+
+
+                                            {% if factor.description %}
+
+                                                <p
+                                                    class="
+                                                        text-secondary
+                                                        small
+                                                        mb-3
+                                                    "
+                                                >
+                                                    {{ factor.description }}
+                                                </p>
+
+                                            {% endif %}
+
+
+                                            <!-- INFLUENCE RELATIVE -->
+
+                                            <div
+                                                class="
+                                                    d-flex
+                                                    justify-content-between
+                                                    align-items-center
+                                                    gap-3
+                                                    mb-1
+                                                "
+                                            >
+                                                <small class="text-secondary">
+                                                    Influence relative
+                                                </small>
+
+                                                <small class="fw-semibold">
+                                                    {{ factor.contribution_share_percent|floatformat:1 }}%
+                                                </small>
+                                            </div>
+
+
+                                            <div
+                                                class="progress"
+                                                style="height: 6px;"
+                                                role="progressbar"
+                                                aria-label="Influence relative de {{ factor.label }}"
+                                                aria-valuemin="0"
+                                                aria-valuemax="100"
+                                                aria-valuenow="{{ factor.contribution_share_percent }}"
+                                                aria-valuetext="{{ factor.contribution_share_percent|floatformat:1 }} pour cent d'influence relative"
+                                            >
+
+                                                {% if factor.direction == "increase" %}
+
+                                                    <div
+                                                        class="
+                                                            progress-bar
+                                                            bg-danger
+                                                        "
+                                                        style="width: {{ factor.contribution_share_percent }}%;"
+                                                    ></div>
+
+                                                {% elif factor.direction == "decrease" %}
+
+                                                    <div
+                                                        class="
+                                                            progress-bar
+                                                            bg-success
+                                                        "
+                                                        style="width: {{ factor.contribution_share_percent }}%;"
+                                                    ></div>
+
+                                                {% else %}
+
+                                                    <div
+                                                        class="
+                                                            progress-bar
+                                                            bg-secondary
+                                                        "
+                                                        style="width: {{ factor.contribution_share_percent }}%;"
+                                                    ></div>
+
+                                                {% endif %}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </article>
+
+                            </div>
+
+                        {% empty %}
+
+                            <div class="col-12">
+                                <p class="text-secondary mb-0">
+                                    Aucun facteur explicatif n'est disponible.
+                                </p>
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <!-- ====================================== -->
+                    <!-- DÉTAILS TECHNIQUES -->
+                    <!-- ====================================== -->
+
+                    <details
+                        class="
+                            border
+                            rounded-3
+                            p-3
+                            mt-4
+                        "
+                    >
+                        <summary class="fw-semibold">
+                            Détails de l'explication
+                        </summary>
+
+                        <div class="row g-3 mt-1">
+
+                            <div class="col-md-4">
+                                <small
+                                    class="
+                                        text-secondary
+                                        d-block
+                                    "
+                                >
+                                    Méthode
+                                </small>
+
+                                <strong>
+                                    {{ prediction.explanation.method|default:"SHAP TreeExplainer" }}
+                                </strong>
+                            </div>
+
+
+                            <div class="col-md-4">
+                                <small
+                                    class="
+                                        text-secondary
+                                        d-block
+                                    "
+                                >
+                                    Version du modèle
+                                </small>
+
+                                <strong>
+                                    {{ prediction.model_version }}
+                                </strong>
+                            </div>
+
+
+                            <div class="col-md-4">
+                                <small
+                                    class="
+                                        text-secondary
+                                        d-block
+                                    "
+                                >
+                                    Facteurs analysés
+                                </small>
+
+                                <strong>
+                                    {{ prediction.explanation.feature_count }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+
+                        <p
+                            class="
+                                text-secondary
+                                small
+                                mt-3
+                                mb-0
+                            "
+                        >
+                            L'explication est celle enregistrée
+                            au moment de cette prédiction.
+                            Elle reste donc associée à la version
+                            du modèle utilisée lors du calcul.
+                        </p>
+                    </details>
+
+
+                {% else %}
+
+                    <!-- ====================================== -->
+                    <!-- ANCIENNES PRÉDICTIONS -->
+                    <!-- ====================================== -->
+
+                    <div
+                        class="
+                            bg-body-tertiary
+                            border
+                            rounded-4
+                            p-4
+                            text-center
+                        "
+                    >
+                        <div
+                            class="
+                                rounded-circle
+                                bg-secondary-subtle
+                                text-secondary
+                                d-inline-flex
+                                align-items-center
+                                justify-content-center
+                                mb-3
+                            "
+                            style="
+                                width: 56px;
+                                height: 56px;
+                            "
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-info-circle
+                                    fs-4
+                                "
+                                aria-hidden="true"
+                            ></i>
+                        </div>
+
+                        <h3 class="h6 fw-semibold mb-2">
+                            Explication non disponible
+                        </h3>
+
+                        <p
+                            class="
+                                text-secondary
+                                small
+                                mb-0
+                                mx-auto
+                            "
+                            style="max-width: 620px;"
+                        >
+                            Cette prédiction a été enregistrée
+                            avant l'activation des explications
+                            SHAP dans PredictAI.
+
+                            Le résultat de la prédiction reste
+                            disponible, mais ses facteurs
+                            d'influence historiques ne peuvent
+                            pas être reconstruits de manière fiable.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

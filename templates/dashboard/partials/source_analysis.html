@@ -1,0 +1,660 @@
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <!-- ============================================== -->
+        <!-- EN-TÊTE -->
+        <!-- ============================================== -->
+
+        <div
+            class="
+                d-flex
+                flex-column
+                flex-lg-row
+                justify-content-between
+                align-items-lg-start
+                gap-3
+                mb-4
+            "
+        >
+
+            <div>
+
+                <p
+                    class="
+                        text-primary
+                        fw-semibold
+                        small
+                        mb-1
+                    "
+                >
+                    COMPARAISON DES SOURCES
+                </p>
+
+                <h3 class="h5 fw-semibold mb-1">
+                    Manuel vs CSV
+                </h3>
+
+                <p class="text-secondary small mb-0">
+                    Comparaison descriptive des prédictions
+                    selon leur mode de création.
+                </p>
+
+            </div>
+
+
+            <span
+                class="
+                    badge
+                    rounded-pill
+                    text-bg-light
+                    border
+                    fw-normal
+                "
+            >
+                {{ selected_period_label }}
+            </span>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- DEUX SOURCES -->
+        <!-- ============================================== -->
+
+        <div class="row g-4">
+
+            <!-- ========================================== -->
+            <!-- MANUEL -->
+            <!-- ========================================== -->
+
+            <div class="col-lg-6">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-4
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-start
+                            gap-3
+                            mb-4
+                        "
+                    >
+
+                        <div>
+
+                            <div
+                                class="
+                                    d-flex
+                                    align-items-center
+                                    gap-2
+                                    mb-1
+                                "
+                            >
+                                <i
+                                    class="
+                                        bi
+                                        bi-person
+                                        text-secondary
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                                <h4 class="h6 fw-bold mb-0">
+                                    Prédictions manuelles
+                                </h4>
+                            </div>
+
+                            <p class="text-secondary small mb-0">
+                                Analyses réalisées depuis
+                                le formulaire PredictAI.
+                            </p>
+
+                        </div>
+
+
+                        <span class="badge text-bg-secondary">
+                            Manuel
+                        </span>
+
+                    </div>
+
+
+                    <!-- VOLUME -->
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-end
+                            border-bottom
+                            pb-3
+                            mb-3
+                        "
+                    >
+
+                        <span class="text-secondary small">
+                            Volume
+                        </span>
+
+                        <div class="text-end">
+
+                            <strong class="h4 d-block mb-0">
+                                {{ source_analysis.manual.total }}
+                            </strong>
+
+                            <small class="text-secondary">
+                                {{ source_analysis.manual.share_percent }}%
+                                du total
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TAUX DE CHURN -->
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                            mb-3
+                        "
+                    >
+                        <span class="text-secondary small">
+                            Taux de churn détecté
+                        </span>
+
+                        <strong>
+                            {{ source_analysis.manual.churn_rate }}%
+                        </strong>
+                    </div>
+
+
+                    <!-- PROBABILITÉ -->
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                            mb-3
+                        "
+                    >
+                        <span class="text-secondary small">
+                            Probabilité moyenne
+                        </span>
+
+                        <strong>
+                            {{ source_analysis.manual.average_probability_percent }}%
+                        </strong>
+                    </div>
+
+
+                    <!-- RISQUE ÉLEVÉ -->
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                        "
+                    >
+                        <span class="text-secondary small">
+                            Risque élevé
+                        </span>
+
+                        <strong>
+                            {{ source_analysis.manual.high_risk_count }}
+                            ·
+                            {{ source_analysis.manual.high_risk_percent }}%
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- CSV -->
+            <!-- ========================================== -->
+
+            <div class="col-lg-6">
+
+                <div
+                    class="
+                        border
+                        rounded-3
+                        p-4
+                        h-100
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-start
+                            gap-3
+                            mb-4
+                        "
+                    >
+
+                        <div>
+
+                            <div
+                                class="
+                                    d-flex
+                                    align-items-center
+                                    gap-2
+                                    mb-1
+                                "
+                            >
+                                <i
+                                    class="
+                                        bi
+                                        bi-file-earmark-spreadsheet
+                                        text-primary
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                                <h4 class="h6 fw-bold mb-0">
+                                    Imports CSV
+                                </h4>
+                            </div>
+
+                            <p class="text-secondary small mb-0">
+                                Prédictions obtenues depuis
+                                les traitements Batch.
+                            </p>
+
+                        </div>
+
+
+                        <span class="badge text-bg-primary">
+                            CSV
+                        </span>
+
+                    </div>
+
+
+                    <!-- VOLUME -->
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-end
+                            border-bottom
+                            pb-3
+                            mb-3
+                        "
+                    >
+
+                        <span class="text-secondary small">
+                            Volume
+                        </span>
+
+                        <div class="text-end">
+
+                            <strong class="h4 d-block mb-0">
+                                {{ source_analysis.batch.total }}
+                            </strong>
+
+                            <small class="text-secondary">
+                                {{ source_analysis.batch.share_percent }}%
+                                du total
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TAUX DE CHURN -->
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                            mb-3
+                        "
+                    >
+                        <span class="text-secondary small">
+                            Taux de churn détecté
+                        </span>
+
+                        <strong>
+                            {{ source_analysis.batch.churn_rate }}%
+                        </strong>
+                    </div>
+
+
+                    <!-- PROBABILITÉ -->
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                            mb-3
+                        "
+                    >
+                        <span class="text-secondary small">
+                            Probabilité moyenne
+                        </span>
+
+                        <strong>
+                            {{ source_analysis.batch.average_probability_percent }}%
+                        </strong>
+                    </div>
+
+
+                    <!-- RISQUE ÉLEVÉ -->
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            gap-3
+                        "
+                    >
+                        <span class="text-secondary small">
+                            Risque élevé
+                        </span>
+
+                        <strong>
+                            {{ source_analysis.batch.high_risk_count }}
+                            ·
+                            {{ source_analysis.batch.high_risk_percent }}%
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- COMPARAISON -->
+        <!-- ============================================== -->
+
+        <div class="border-top mt-4 pt-4">
+
+            <h4 class="h6 fw-semibold mb-3">
+                Écarts observés
+            </h4>
+
+
+            {% if source_analysis.comparison_available %}
+
+                <div class="row g-3">
+
+                    <!-- ================================== -->
+                    <!-- CHURN -->
+                    <!-- ================================== -->
+
+                    <div class="col-md-4">
+
+                        <div
+                            class="
+                                bg-body-tertiary
+                                rounded-3
+                                p-3
+                                h-100
+                            "
+                        >
+
+                            <p class="text-secondary small mb-2">
+                                Taux de churn
+                            </p>
+
+
+                            {% if source_analysis.churn_rate_higher_source == "manual" %}
+
+                                <strong class="d-block mb-1">
+                                    Manuel +{{ source_analysis.churn_rate_gap }}
+                                    points
+                                </strong>
+
+                                <small class="text-secondary">
+                                    Le taux de churn détecté
+                                    est supérieur côté manuel
+                                    dans le périmètre filtré.
+                                </small>
+
+                            {% elif source_analysis.churn_rate_higher_source == "batch" %}
+
+                                <strong class="d-block mb-1">
+                                    CSV +{{ source_analysis.churn_rate_gap }}
+                                    points
+                                </strong>
+
+                                <small class="text-secondary">
+                                    Le taux de churn détecté
+                                    est supérieur côté CSV
+                                    dans le périmètre filtré.
+                                </small>
+
+                            {% else %}
+
+                                <strong class="d-block mb-1">
+                                    Même taux
+                                </strong>
+
+                                <small class="text-secondary">
+                                    Les deux sources présentent
+                                    le même taux de churn détecté.
+                                </small>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ================================== -->
+                    <!-- PROBABILITÉ -->
+                    <!-- ================================== -->
+
+                    <div class="col-md-4">
+
+                        <div
+                            class="
+                                bg-body-tertiary
+                                rounded-3
+                                p-3
+                                h-100
+                            "
+                        >
+
+                            <p class="text-secondary small mb-2">
+                                Probabilité moyenne
+                            </p>
+
+
+                            {% if source_analysis.probability_higher_source == "manual" %}
+
+                                <strong class="d-block mb-1">
+                                    Manuel +{{ source_analysis.average_probability_gap }}
+                                    points
+                                </strong>
+
+                                <small class="text-secondary">
+                                    La probabilité moyenne
+                                    estimée est supérieure
+                                    pour les analyses manuelles.
+                                </small>
+
+                            {% elif source_analysis.probability_higher_source == "batch" %}
+
+                                <strong class="d-block mb-1">
+                                    CSV +{{ source_analysis.average_probability_gap }}
+                                    points
+                                </strong>
+
+                                <small class="text-secondary">
+                                    La probabilité moyenne
+                                    estimée est supérieure
+                                    pour les imports CSV.
+                                </small>
+
+                            {% else %}
+
+                                <strong class="d-block mb-1">
+                                    Même moyenne
+                                </strong>
+
+                                <small class="text-secondary">
+                                    Les probabilités moyennes
+                                    sont identiques.
+                                </small>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ================================== -->
+                    <!-- RISQUE ÉLEVÉ -->
+                    <!-- ================================== -->
+
+                    <div class="col-md-4">
+
+                        <div
+                            class="
+                                bg-body-tertiary
+                                rounded-3
+                                p-3
+                                h-100
+                            "
+                        >
+
+                            <p class="text-secondary small mb-2">
+                                Part à risque élevé
+                            </p>
+
+                            <strong class="d-block mb-1">
+                                Écart :
+                                {{ source_analysis.high_risk_gap }}
+                                points
+                            </strong>
+
+                            <small class="text-secondary">
+                                Différence absolue entre
+                                les parts de risque élevé
+                                des deux sources.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            {% else %}
+
+                <div
+                    class="
+                        alert
+                        alert-light
+                        border
+                        mb-0
+                    "
+                    role="note"
+                >
+
+                    <div class="d-flex gap-2">
+
+                        <i
+                            class="
+                                bi
+                                bi-info-circle
+                                text-primary
+                                mt-1
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        <div>
+
+                            <strong class="small d-block mb-1">
+                                Comparaison non disponible
+                            </strong>
+
+                            <small class="text-secondary">
+                                Il faut au moins une prédiction
+                                manuelle et une prédiction issue
+                                d'un import CSV dans le périmètre
+                                filtré pour comparer les sources.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- PRÉCAUTION D'INTERPRÉTATION -->
+        <!-- ============================================== -->
+
+        <div
+            class="
+                d-flex
+                gap-2
+                border-top
+                mt-4
+                pt-4
+            "
+            role="note"
+        >
+
+            <i
+                class="
+                    bi
+                    bi-info-circle
+                    text-primary
+                    mt-1
+                "
+                aria-hidden="true"
+            ></i>
+
+            <p class="text-secondary small mb-0">
+                Ces écarts décrivent uniquement les données
+                actuellement sélectionnées. Ils ne démontrent
+                pas que l'utilisation du formulaire manuel
+                ou d'un fichier CSV influence le risque de churn :
+                les populations analysées par les deux sources
+                peuvent être différentes.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>

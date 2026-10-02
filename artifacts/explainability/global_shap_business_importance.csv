@@ -1,0 +1,23 @@
+Rank,Feature,Label,MeanAbsSHAP,MeanSignedSHAP,RelativeImportancePercent,TechnicalFeatureCount,IsEngineered
+1,Contract,Type de contrat,0.775909,-0.095382,28.02,3,False
+2,tenure,Ancienneté du client,0.434025,-0.129962,15.67,1,False
+3,MonthlyCharges,Frais mensuels,0.270828,-0.069891,9.78,1,False
+4,OnlineSecurity,Sécurité en ligne,0.223702,-0.049273,8.08,3,False
+5,InternetService,Type de service Internet,0.202451,-0.035497,7.31,3,False
+6,TechSupport,Support technique,0.181386,-0.058888,6.55,3,False
+7,PaymentMethod,Mode de paiement,0.13753,-0.029633,4.97,4,False
+8,PaperlessBilling,Facturation électronique,0.115727,-0.017895,4.18,2,False
+9,TotalCharges,Montant total facturé,0.104664,-0.026577,3.78,1,False
+10,MultipleLines,Lignes téléphoniques multiples,0.092818,-0.009598,3.35,3,False
+11,StreamingMovies,Service de films en streaming,0.06748,-0.012846,2.44,3,False
+12,OnlineBackup,Sauvegarde en ligne,0.042405,-0.009585,1.53,3,False
+13,SeniorCitizen,Client senior,0.039789,-0.006,1.44,2,False
+14,StreamingTV,Service de télévision en streaming,0.031886,0.000453,1.15,3,False
+15,Dependents,Personnes à charge,0.023278,-0.004733,0.84,2,False
+16,gender,Genre,0.007674,-3e-06,0.28,2,False
+17,TotalServices,Nombre de services actifs,0.007594,-0.001209,0.27,1,True
+18,PhoneService,Service téléphonique,0.005233,-0.000949,0.19,2,False
+19,TenureGroup,Tranche d'ancienneté,0.002791,-0.000535,0.1,5,True
+20,AutomaticPayment,Paiement automatique,0.001768,0.000358,0.06,1,True
+21,Partner,Vie en couple,0.000364,-7.2e-05,0.01,2,False
+22,DeviceProtection,Protection des appareils,0.0,0.0,0.0,3,False

@@ -1,0 +1,44 @@
+services:
+
+  # ==========================================================
+  # CADDY
+  # ==========================================================
+
+  caddy:
+
+    image: caddy:2.11.4-alpine
+
+    restart: always
+
+    env_file:
+
+      - ${PREDICTAI_ENV_FILE:-.env.production}
+
+    ports:
+
+      - "80:80"
+
+      - "443:443"
+
+      - "443:443/udp"
+
+    volumes:
+
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+
+      - caddy_data:/data
+
+      - caddy_config:/config
+
+    depends_on:
+
+      web:
+
+        condition: service_healthy
+
+
+volumes:
+
+  caddy_data:
+
+  caddy_config:

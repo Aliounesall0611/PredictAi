@@ -1,0 +1,54 @@
+Feature,SHAPValue,AbsSHAPValue,DisplayFeature,Direction
+categorical__Contract_Month-to-month,0.47922435,0.47922435,Contract_Month-to-month,Increase churn risk
+categorical__InternetService_Fiber optic,-0.26072958,0.26072958,InternetService_Fiber optic,Decrease churn risk
+numeric__tenure,-0.22591327,0.22591327,tenure,Decrease churn risk
+categorical__PaymentMethod_Electronic check,0.17734103,0.17734103,PaymentMethod_Electronic check,Increase churn risk
+categorical__MultipleLines_No,-0.17456271,0.17456271,MultipleLines_No,Decrease churn risk
+categorical__OnlineSecurity_No,0.15100262,0.15100262,OnlineSecurity_No,Increase churn risk
+numeric__MonthlyCharges,-0.14080785,0.14080785,MonthlyCharges,Decrease churn risk
+categorical__TechSupport_No,0.13189775,0.13189775,TechSupport_No,Increase churn risk
+categorical__SeniorCitizen_No,0.11361354,0.11361354,SeniorCitizen_No,Increase churn risk
+categorical__PaperlessBilling_No,0.09597211,0.09597211,PaperlessBilling_No,Increase churn risk
+numeric__TotalCharges,-0.05741219,0.05741219,TotalCharges,Decrease churn risk
+categorical__StreamingTV_Yes,-0.026128976,0.026128976,StreamingTV_Yes,Decrease churn risk
+categorical__OnlineBackup_No,0.025353482,0.025353482,OnlineBackup_No,Increase churn risk
+categorical__Contract_Two year,0.023018247,0.023018247,Contract_Two year,Increase churn risk
+categorical__StreamingMovies_Yes,-0.020948386,0.020948386,StreamingMovies_Yes,Decrease churn risk
+categorical__Contract_One year,-0.01969938,0.01969938,Contract_One year,Decrease churn risk
+categorical__StreamingTV_No,-0.011372917,0.011372917,StreamingTV_No,Decrease churn risk
+categorical__Dependents_No,0.007146126,0.007146126,Dependents_No,Increase churn risk
+categorical__StreamingMovies_No,-0.00583977,0.00583977,StreamingMovies_No,Decrease churn risk
+categorical__PhoneService_No,-0.005485313,0.005485313,PhoneService_No,Decrease churn risk
+categorical__InternetService_DSL,-0.0033036424,0.0033036424,InternetService_DSL,Decrease churn risk
+numeric__TotalServices,0.0023576957,0.0023576957,TotalServices,Increase churn risk
+numeric__AutomaticPayment,0.0015016356,0.0015016356,AutomaticPayment,Increase churn risk
+categorical__Partner_No,-0.00065432617,0.00065432617,Partner_No,Decrease churn risk
+categorical__TenureGroup_7-12 months,-0.0005933656,0.0005933656,TenureGroup_7-12 months,Decrease churn risk
+categorical__gender_Female,0.00057314406,0.00057314406,gender_Female,Increase churn risk
+categorical__PaymentMethod_Credit card (automatic),0.00045470893,0.00045470893,PaymentMethod_Credit card (automatic),Increase churn risk
+categorical__PaymentMethod_Bank transfer (automatic),-0.0003860306,0.0003860306,PaymentMethod_Bank transfer (automatic),Decrease churn risk
+categorical__TechSupport_Yes,9.581626e-05,9.581626e-05,TechSupport_Yes,Increase churn risk
+categorical__InternetService_No,0.0,0.0,InternetService_No,Decrease churn risk
+categorical__MultipleLines_Yes,0.0,0.0,MultipleLines_Yes,Decrease churn risk
+categorical__PhoneService_Yes,0.0,0.0,PhoneService_Yes,Decrease churn risk
+categorical__MultipleLines_No phone service,0.0,0.0,MultipleLines_No phone service,Decrease churn risk
+categorical__SeniorCitizen_Yes,0.0,0.0,SeniorCitizen_Yes,Decrease churn risk
+categorical__gender_Male,0.0,0.0,gender_Male,Decrease churn risk
+categorical__Partner_Yes,0.0,0.0,Partner_Yes,Decrease churn risk
+categorical__Dependents_Yes,0.0,0.0,Dependents_Yes,Decrease churn risk
+categorical__StreamingTV_No internet service,0.0,0.0,StreamingTV_No internet service,Decrease churn risk
+categorical__TechSupport_No internet service,0.0,0.0,TechSupport_No internet service,Decrease churn risk
+categorical__DeviceProtection_Yes,0.0,0.0,DeviceProtection_Yes,Decrease churn risk
+categorical__OnlineSecurity_Yes,0.0,0.0,OnlineSecurity_Yes,Decrease churn risk
+categorical__OnlineBackup_No internet service,0.0,0.0,OnlineBackup_No internet service,Decrease churn risk
+categorical__OnlineBackup_Yes,0.0,0.0,OnlineBackup_Yes,Decrease churn risk
+categorical__DeviceProtection_No,0.0,0.0,DeviceProtection_No,Decrease churn risk
+categorical__DeviceProtection_No internet service,0.0,0.0,DeviceProtection_No internet service,Decrease churn risk
+categorical__OnlineSecurity_No internet service,0.0,0.0,OnlineSecurity_No internet service,Decrease churn risk
+categorical__StreamingMovies_No internet service,0.0,0.0,StreamingMovies_No internet service,Decrease churn risk
+categorical__PaperlessBilling_Yes,0.0,0.0,PaperlessBilling_Yes,Decrease churn risk
+categorical__PaymentMethod_Mailed check,0.0,0.0,PaymentMethod_Mailed check,Decrease churn risk
+categorical__TenureGroup_0-6 months,0.0,0.0,TenureGroup_0-6 months,Decrease churn risk
+categorical__TenureGroup_13-24 months,0.0,0.0,TenureGroup_13-24 months,Decrease churn risk
+categorical__TenureGroup_25-48 months,0.0,0.0,TenureGroup_25-48 months,Decrease churn risk
+categorical__TenureGroup_49-72 months,0.0,0.0,TenureGroup_49-72 months,Decrease churn risk

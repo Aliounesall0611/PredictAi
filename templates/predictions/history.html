@@ -1,0 +1,1775 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Historique des prédictions | PredictAI
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+    .history-page,
+    .history-page .row > *,
+    .history-page .card {
+        min-width: 0;
+    }
+
+    .history-filter-card {
+        position: relative;
+    }
+
+    .history-search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bs-secondary-color);
+        pointer-events: none;
+    }
+
+    .history-search-input {
+        padding-left: 2.75rem;
+    }
+
+    .history-stat-value {
+        font-size: clamp(
+            1.55rem,
+            4vw,
+            2rem
+        );
+        line-height: 1;
+    }
+
+    .history-table td,
+    .history-table th {
+        white-space: nowrap;
+    }
+
+    .history-table .history-file {
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .history-filter-badge {
+        font-weight: 500;
+    }
+
+    @media (
+        max-width: 575.98px
+    ) {
+        .history-page {
+            padding-left: .75rem !important;
+            padding-right: .75rem !important;
+        }
+
+        .history-header-actions {
+            display: grid !important;
+            width: 100%;
+            grid-template-columns: 1fr;
+        }
+
+        .history-header-actions .btn {
+            width: 100%;
+        }
+
+        .history-page .card-body {
+            padding: 1rem !important;
+        }
+    }
+
+    @media (
+        prefers-reduced-motion: reduce
+    ) {
+        .history-page *,
+        .history-page *::before,
+        .history-page *::after {
+            transition-duration: .01ms !important;
+            animation-duration: .01ms !important;
+        }
+    }
+</style>
+
+
+<div
+    class="
+        container-fluid
+        py-4
+        history-page
+    "
+>
+
+    <!-- ================================================== -->
+    <!-- EN-TÊTE -->
+    <!-- ================================================== -->
+
+    <div
+        class="
+            d-flex
+            flex-column
+            flex-lg-row
+            justify-content-between
+            align-items-lg-center
+            gap-3
+            mb-4
+        "
+    >
+
+        <div>
+
+            <p
+                class="
+                    text-primary
+                    fw-semibold
+                    small
+                    mb-1
+                "
+            >
+                HISTORIQUE
+            </p>
+
+            <h1 class="h3 fw-bold mb-1">
+                Historique des prédictions
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Recherchez, filtrez, triez
+                et exportez vos analyses PredictAI.
+            </p>
+
+        </div>
+
+
+        <div
+            class="
+                d-flex
+                flex-wrap
+                gap-2
+                history-header-actions
+            "
+        >
+
+            <a
+                href="{% url 'dashboard:dashboard' %}"
+                class="btn btn-outline-secondary"
+            >
+                <i
+                    class="
+                        bi
+                        bi-speedometer2
+                        me-1
+                    "
+                    aria-hidden="true"
+                ></i>
+
+                Tableau de bord
+            </a>
+
+
+            <a
+                href="{% url 'predictions:predict' %}"
+                class="btn btn-primary"
+            >
+                <i
+                    class="
+                        bi
+                        bi-plus-lg
+                        me-1
+                    "
+                    aria-hidden="true"
+                ></i>
+
+                Nouvelle prédiction
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- FILTRES -->
+    <!-- ================================================== -->
+
+    <section
+        class="
+            card
+            border-0
+            shadow-sm
+            mb-4
+            history-filter-card
+        "
+        aria-labelledby="history-filters-title"
+    >
+
+        <div class="card-body p-4">
+
+            <div
+                class="
+                    d-flex
+                    flex-column
+                    flex-md-row
+                    justify-content-between
+                    align-items-md-start
+                    gap-3
+                    mb-4
+                "
+            >
+
+                <div>
+
+                    <h2
+                        id="history-filters-title"
+                        class="h5 fw-semibold mb-1"
+                    >
+                        Recherche et filtres
+                    </h2>
+
+                    <p class="text-secondary small mb-0">
+                        Tous les critères peuvent être combinés.
+                    </p>
+
+                </div>
+
+
+                {% if filters_active %}
+
+                    <div
+                        class="
+                            d-flex
+                            align-items-center
+                            gap-2
+                        "
+                    >
+
+                        <span
+                            class="
+                                badge
+                                rounded-pill
+                                text-bg-primary
+                                history-filter-badge
+                            "
+                        >
+                            {{ active_filter_count }}
+                            filtre{{ active_filter_count|pluralize:"s" }}
+                        </span>
+
+
+                        <a
+                            href="{% url 'predictions:history' %}"
+                            class="
+                                btn
+                                btn-sm
+                                btn-outline-secondary
+                            "
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-arrow-counterclockwise
+                                    me-1
+                                "
+                                aria-hidden="true"
+                            ></i>
+
+                            Réinitialiser
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <form
+                method="get"
+                action="{% url 'predictions:history' %}"
+            >
+
+                <!-- ====================================== -->
+                <!-- RECHERCHE -->
+                <!-- ====================================== -->
+
+                <div class="mb-4">
+
+                    <label
+                        for="history-search"
+                        class="
+                            form-label
+                            fw-medium
+                        "
+                    >
+                        Recherche
+                    </label>
+
+
+                    <div class="position-relative">
+
+                        <i
+                            class="
+                                bi
+                                bi-search
+                                history-search-icon
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        <input
+                            type="search"
+                            id="history-search"
+                            name="q"
+                            value="{{ history_filters.q }}"
+                            class="
+                                form-control
+                                history-search-input
+                            "
+                            maxlength="100"
+                            placeholder="
+                                ID, fichier CSV, modèle,
+                                contrat, paiement, données client...
+                            "
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="row g-3">
+
+                    <!-- RISQUE -->
+
+                    <div
+                        class="
+                            col-sm-6
+                            col-xl-3
+                        "
+                    >
+
+                        <label
+                            for="history-risk"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Risque
+                        </label>
+
+                        <select
+                            id="history-risk"
+                            name="risk"
+                            class="form-select"
+                        >
+
+                            <option
+                                value="all"
+                                {% if history_filters.risk == "all" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Tous les risques
+                            </option>
+
+                            <option
+                                value="low"
+                                {% if history_filters.risk == "low" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Faible
+                            </option>
+
+                            <option
+                                value="medium"
+                                {% if history_filters.risk == "medium" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Modéré
+                            </option>
+
+                            <option
+                                value="high"
+                                {% if history_filters.risk == "high" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Élevé
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DÉCISION -->
+
+                    <div
+                        class="
+                            col-sm-6
+                            col-xl-3
+                        "
+                    >
+
+                        <label
+                            for="history-decision"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Décision
+                        </label>
+
+                        <select
+                            id="history-decision"
+                            name="decision"
+                            class="form-select"
+                        >
+
+                            <option
+                                value="all"
+                                {% if history_filters.decision == "all" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Toutes
+                            </option>
+
+                            <option
+                                value="churn"
+                                {% if history_filters.decision == "churn" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Départ probable
+                            </option>
+
+                            <option
+                                value="stay"
+                                {% if history_filters.decision == "stay" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Client susceptible de rester
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- SOURCE -->
+
+                    <div
+                        class="
+                            col-sm-6
+                            col-xl-3
+                        "
+                    >
+
+                        <label
+                            for="history-source"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Source
+                        </label>
+
+                        <select
+                            id="history-source"
+                            name="source"
+                            class="form-select"
+                        >
+
+                            <option
+                                value="all"
+                                {% if history_filters.source == "all" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Toutes
+                            </option>
+
+                            <option
+                                value="manual"
+                                {% if history_filters.source == "manual" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Manuel
+                            </option>
+
+                            <option
+                                value="batch"
+                                {% if history_filters.source == "batch" %}
+                                    selected
+                                {% endif %}
+                            >
+                                CSV
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- VERSION -->
+
+                    <div
+                        class="
+                            col-sm-6
+                            col-xl-3
+                        "
+                    >
+
+                        <label
+                            for="history-model-version"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Version du modèle
+                        </label>
+
+                        <select
+                            id="history-model-version"
+                            name="model_version"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Toutes les versions
+                            </option>
+
+                            {% for version in model_versions %}
+
+                                <option
+                                    value="{{ version }}"
+                                    {% if history_filters.model_version == version %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ version }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DATE DÉBUT -->
+
+                    <div
+                        class="
+                            col-sm-6
+                            col-xl-3
+                        "
+                    >
+
+                        <label
+                            for="history-date-from"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Date début
+                        </label>
+
+                        <input
+                            type="date"
+                            id="history-date-from"
+                            name="date_from"
+                            value="{{ history_filters.date_from_value }}"
+                            class="form-control"
+                        >
+
+                    </div>
+
+
+                    <!-- DATE FIN -->
+
+                    <div
+                        class="
+                            col-sm-6
+                            col-xl-3
+                        "
+                    >
+
+                        <label
+                            for="history-date-to"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Date fin
+                        </label>
+
+                        <input
+                            type="date"
+                            id="history-date-to"
+                            name="date_to"
+                            value="{{ history_filters.date_to_value }}"
+                            class="form-control"
+                        >
+
+                    </div>
+
+
+                    <!-- PROBA MIN -->
+
+                    <div
+                        class="
+                            col-sm-6
+                            col-xl-3
+                        "
+                    >
+
+                        <label
+                            for="history-min-probability"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Probabilité min. (%)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="history-min-probability"
+                            name="min_probability"
+                            value="{{ history_filters.min_probability_value }}"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            class="form-control"
+                            placeholder="0"
+                        >
+
+                    </div>
+
+
+                    <!-- PROBA MAX -->
+
+                    <div
+                        class="
+                            col-sm-6
+                            col-xl-3
+                        "
+                    >
+
+                        <label
+                            for="history-max-probability"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Probabilité max. (%)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="history-max-probability"
+                            name="max_probability"
+                            value="{{ history_filters.max_probability_value }}"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            class="form-control"
+                            placeholder="100"
+                        >
+
+                    </div>
+
+
+                    <!-- TRI -->
+
+                    <div
+                        class="
+                            col-md-6
+                            col-xl-4
+                        "
+                    >
+
+                        <label
+                            for="history-sort"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Trier par
+                        </label>
+
+                        <select
+                            id="history-sort"
+                            name="sort"
+                            class="form-select"
+                        >
+
+                            {% for option in sort_options %}
+
+                                <option
+                                    value="{{ option.value }}"
+                                    {% if history_filters.sort == option.value %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ option.label }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- TAILLE PAGE -->
+
+                    <div
+                        class="
+                            col-md-3
+                            col-xl-2
+                        "
+                    >
+
+                        <label
+                            for="history-page-size"
+                            class="
+                                form-label
+                                fw-medium
+                            "
+                        >
+                            Par page
+                        </label>
+
+                        <select
+                            id="history-page-size"
+                            name="page_size"
+                            class="form-select"
+                        >
+
+                            {% for size in page_size_options %}
+
+                                <option
+                                    value="{{ size }}"
+                                    {% if history_filters.page_size == size %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ size }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ACTION -->
+
+                    <div
+                        class="
+                            col-md-3
+                            col-xl-2
+                            d-grid
+                            align-self-end
+                        "
+                    >
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-funnel-fill
+                                    me-1
+                                "
+                                aria-hidden="true"
+                            ></i>
+
+                            Appliquer
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- KPI -->
+    <!-- ================================================== -->
+
+    <section
+        class="mb-4"
+        aria-labelledby="history-summary-title"
+    >
+
+        <div
+            class="
+                d-flex
+                flex-column
+                flex-md-row
+                justify-content-between
+                align-items-md-end
+                gap-3
+                mb-3
+            "
+        >
+
+            <div>
+
+                <h2
+                    id="history-summary-title"
+                    class="h5 fw-semibold mb-1"
+                >
+                    Synthèse du résultat
+                </h2>
+
+                <p class="text-secondary small mb-0">
+                    Les chiffres respectent tous
+                    les filtres actifs.
+                </p>
+
+            </div>
+
+
+            <div class="small text-secondary">
+                {{ filtered_count }}
+                résultat{{ filtered_count|pluralize:"s" }}
+                sur
+                {{ all_predictions_count }}
+            </div>
+
+        </div>
+
+
+        <div class="row g-3">
+
+            <!-- TOTAL -->
+
+            <div
+                class="
+                    col-6
+                    col-xl-3
+                "
+            >
+
+                <div
+                    class="
+                        card
+                        border-0
+                        shadow-sm
+                        h-100
+                    "
+                >
+
+                    <div class="card-body p-4">
+
+                        <span
+                            class="
+                                text-secondary
+                                small
+                            "
+                        >
+                            Résultats
+                        </span>
+
+                        <div
+                            class="
+                                history-stat-value
+                                fw-bold
+                                mt-2
+                            "
+                        >
+                            {{ history_stats.total }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHURN -->
+
+            <div
+                class="
+                    col-6
+                    col-xl-3
+                "
+            >
+
+                <div
+                    class="
+                        card
+                        border-0
+                        shadow-sm
+                        h-100
+                    "
+                >
+
+                    <div class="card-body p-4">
+
+                        <span
+                            class="
+                                text-secondary
+                                small
+                            "
+                        >
+                            Départs probables
+                        </span>
+
+                        <div
+                            class="
+                                history-stat-value
+                                fw-bold
+                                text-danger
+                                mt-2
+                            "
+                        >
+                            {{ history_stats.churn_count }}
+                        </div>
+
+                        <small class="text-secondary">
+                            {{ history_stats.churn_rate }}%
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROBABILITÉ -->
+
+            <div
+                class="
+                    col-6
+                    col-xl-3
+                "
+            >
+
+                <div
+                    class="
+                        card
+                        border-0
+                        shadow-sm
+                        h-100
+                    "
+                >
+
+                    <div class="card-body p-4">
+
+                        <span
+                            class="
+                                text-secondary
+                                small
+                            "
+                        >
+                            Probabilité moyenne
+                        </span>
+
+                        <div
+                            class="
+                                history-stat-value
+                                fw-bold
+                                mt-2
+                            "
+                        >
+                            {{ history_stats.average_probability_percent }}%
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RISQUE ÉLEVÉ -->
+
+            <div
+                class="
+                    col-6
+                    col-xl-3
+                "
+            >
+
+                <div
+                    class="
+                        card
+                        border-0
+                        shadow-sm
+                        h-100
+                    "
+                >
+
+                    <div class="card-body p-4">
+
+                        <span
+                            class="
+                                text-secondary
+                                small
+                            "
+                        >
+                            Risque élevé
+                        </span>
+
+                        <div
+                            class="
+                                history-stat-value
+                                fw-bold
+                                mt-2
+                            "
+                        >
+                            {{ history_stats.high_risk_count }}
+                        </div>
+
+                        <small class="text-secondary">
+                            {{ history_stats.high_risk_percent }}%
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- EXPORTS + RÉSULTATS -->
+    <!-- ================================================== -->
+
+    <section
+        class="
+            card
+            border-0
+            shadow-sm
+        "
+        aria-labelledby="history-results-title"
+    >
+
+        <div
+            class="
+                card-header
+                bg-white
+                border-0
+                p-4
+            "
+        >
+
+            <div
+                class="
+                    d-flex
+                    flex-column
+                    flex-lg-row
+                    justify-content-between
+                    align-items-lg-center
+                    gap-3
+                "
+            >
+
+                <div>
+
+                    <h2
+                        id="history-results-title"
+                        class="h5 fw-semibold mb-1"
+                    >
+                        Prédictions
+                    </h2>
+
+                    {% if filtered_count %}
+
+                        <p class="text-secondary small mb-0">
+                            Affichage
+                            {{ result_start_index }}
+                            à
+                            {{ result_end_index }}
+                            sur
+                            {{ filtered_count }}
+                            résultat{{ filtered_count|pluralize:"s" }}.
+                        </p>
+
+                    {% else %}
+
+                        <p class="text-secondary small mb-0">
+                            Aucun résultat dans ce périmètre.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div
+                    class="
+                        d-flex
+                        flex-wrap
+                        gap-2
+                    "
+                >
+
+                    {% if filtered_count %}
+
+                        <a
+                            href="?{{ filters_query_prefix }}export=csv"
+                            class="
+                                btn
+                                btn-sm
+                                btn-outline-primary
+                            "
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-file-earmark-spreadsheet
+                                    me-1
+                                "
+                                aria-hidden="true"
+                            ></i>
+
+                            CSV détaillé
+                        </a>
+
+
+                        <a
+                            href="?{{ filters_query_prefix }}export=analytics"
+                            class="
+                                btn
+                                btn-sm
+                                btn-outline-secondary
+                            "
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-bar-chart
+                                    me-1
+                                "
+                                aria-hidden="true"
+                            ></i>
+
+                            Export analytique
+                        </a>
+
+                    {% else %}
+
+                        <button
+                            type="button"
+                            class="
+                                btn
+                                btn-sm
+                                btn-outline-primary
+                            "
+                            disabled
+                        >
+                            CSV détaillé
+                        </button>
+
+                        <button
+                            type="button"
+                            class="
+                                btn
+                                btn-sm
+                                btn-outline-secondary
+                            "
+                            disabled
+                        >
+                            Export analytique
+                        </button>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if page_obj.object_list %}
+
+            <div class="table-responsive">
+
+                <table
+                    class="
+                        table
+                        table-hover
+                        align-middle
+                        history-table
+                        mb-0
+                    "
+                >
+
+                    <caption class="visually-hidden">
+                        Historique filtré des prédictions PredictAI.
+                    </caption>
+
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th
+                                scope="col"
+                                class="ps-4"
+                            >
+                                ID
+                            </th>
+
+                            <th scope="col">
+                                Date
+                            </th>
+
+                            <th scope="col">
+                                Source
+                            </th>
+
+                            <th scope="col">
+                                Décision
+                            </th>
+
+                            <th scope="col">
+                                Probabilité
+                            </th>
+
+                            <th scope="col">
+                                Risque
+                            </th>
+
+                            <th scope="col">
+                                Modèle
+                            </th>
+
+                            <th
+                                scope="col"
+                                class="text-end pe-4"
+                            >
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for prediction in page_obj %}
+
+                            <tr>
+
+                                <td class="ps-4">
+
+                                    <span class="fw-semibold">
+                                        #{{ prediction.pk }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="fw-medium">
+                                        {{ prediction.created_at|date:"d/m/Y" }}
+                                    </div>
+
+                                    <small class="text-secondary">
+                                        {{ prediction.created_at|date:"H:i" }}
+                                    </small>
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if prediction.batch %}
+
+                                        <span
+                                            class="
+                                                badge
+                                                text-bg-primary
+                                            "
+                                        >
+                                            CSV
+                                        </span>
+
+                                        <div
+                                            class="
+                                                history-file
+                                                text-secondary
+                                                small
+                                                mt-1
+                                            "
+                                            title="{{ prediction.batch.original_filename }}"
+                                        >
+                                            {{ prediction.batch.original_filename }}
+                                        </div>
+
+                                    {% else %}
+
+                                        <span
+                                            class="
+                                                badge
+                                                text-bg-secondary
+                                            "
+                                        >
+                                            Manuel
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="
+                                            badge
+                                            {{ prediction.prediction_badge_class }}
+                                        "
+                                    >
+                                        {{ prediction.prediction_display_fr }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <strong>
+                                        {{ prediction.probability_percent }}%
+                                    </strong>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="
+                                            badge
+                                            {{ prediction.risk_badge_class }}
+                                        "
+                                    >
+                                        {{ prediction.get_risk_level_display }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="fw-medium">
+                                        {{ prediction.model_name }}
+                                    </div>
+
+                                    <small class="text-secondary">
+                                        v{{ prediction.model_version }}
+                                    </small>
+
+                                </td>
+
+
+                                <td class="text-end pe-4">
+
+                                    <a
+                                        href="{% url 'predictions:detail' prediction.pk %}"
+                                        class="
+                                            btn
+                                            btn-sm
+                                            btn-outline-primary
+                                        "
+                                        aria-label="
+                                            Voir le détail de
+                                            la prédiction
+                                            {{ prediction.pk }}
+                                        "
+                                    >
+                                        <i
+                                            class="
+                                                bi
+                                                bi-eye
+                                                me-1
+                                            "
+                                            aria-hidden="true"
+                                        ></i>
+
+                                        Voir
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- PAGINATION -->
+            <!-- ========================================== -->
+
+            {% if page_obj.paginator.num_pages > 1 %}
+
+                <div
+                    class="
+                        d-flex
+                        flex-column
+                        flex-md-row
+                        justify-content-between
+                        align-items-md-center
+                        gap-3
+                        p-4
+                        border-top
+                    "
+                >
+
+                    <div class="text-secondary small">
+                        Page
+                        {{ page_obj.number }}
+                        sur
+                        {{ page_obj.paginator.num_pages }}
+                    </div>
+
+
+                    <nav
+                        aria-label="
+                            Pagination de l'historique
+                        "
+                    >
+
+                        <ul
+                            class="
+                                pagination
+                                pagination-sm
+                                flex-wrap
+                                mb-0
+                            "
+                        >
+
+                            <!-- PREMIÈRE -->
+
+                            <li
+                                class="
+                                    page-item
+                                    {% if not page_obj.has_previous %}
+                                        disabled
+                                    {% endif %}
+                                "
+                            >
+
+                                {% if page_obj.has_previous %}
+
+                                    <a
+                                        class="page-link"
+                                        href="?{{ filters_query_prefix }}page=1"
+                                        aria-label="Première page"
+                                    >
+                                        «
+                                    </a>
+
+                                {% else %}
+
+                                    <span
+                                        class="page-link"
+                                        aria-hidden="true"
+                                    >
+                                        «
+                                    </span>
+
+                                {% endif %}
+
+                            </li>
+
+
+                            <!-- PRÉCÉDENTE -->
+
+                            <li
+                                class="
+                                    page-item
+                                    {% if not page_obj.has_previous %}
+                                        disabled
+                                    {% endif %}
+                                "
+                            >
+
+                                {% if page_obj.has_previous %}
+
+                                    <a
+                                        class="page-link"
+                                        href="?{{ filters_query_prefix }}page={{ page_obj.previous_page_number }}"
+                                    >
+                                        Précédent
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="page-link">
+                                        Précédent
+                                    </span>
+
+                                {% endif %}
+
+                            </li>
+
+
+                            <!-- PAGES -->
+
+                            {% for number in pagination_pages %}
+
+                                {% if number %}
+
+                                    <li
+                                        class="
+                                            page-item
+                                            {% if page_obj.number == number %}
+                                                active
+                                            {% endif %}
+                                        "
+                                    >
+
+                                        {% if page_obj.number == number %}
+
+                                            <span
+                                                class="page-link"
+                                                aria-current="page"
+                                            >
+                                                {{ number }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <a
+                                                class="page-link"
+                                                href="?{{ filters_query_prefix }}page={{ number }}"
+                                            >
+                                                {{ number }}
+                                            </a>
+
+                                        {% endif %}
+
+                                    </li>
+
+                                {% else %}
+
+                                    <li
+                                        class="
+                                            page-item
+                                            disabled
+                                        "
+                                    >
+                                        <span class="page-link">
+                                            …
+                                        </span>
+                                    </li>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+
+                            <!-- SUIVANTE -->
+
+                            <li
+                                class="
+                                    page-item
+                                    {% if not page_obj.has_next %}
+                                        disabled
+                                    {% endif %}
+                                "
+                            >
+
+                                {% if page_obj.has_next %}
+
+                                    <a
+                                        class="page-link"
+                                        href="?{{ filters_query_prefix }}page={{ page_obj.next_page_number }}"
+                                    >
+                                        Suivant
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="page-link">
+                                        Suivant
+                                    </span>
+
+                                {% endif %}
+
+                            </li>
+
+
+                            <!-- DERNIÈRE -->
+
+                            <li
+                                class="
+                                    page-item
+                                    {% if not page_obj.has_next %}
+                                        disabled
+                                    {% endif %}
+                                "
+                            >
+
+                                {% if page_obj.has_next %}
+
+                                    <a
+                                        class="page-link"
+                                        href="?{{ filters_query_prefix }}page={{ page_obj.paginator.num_pages }}"
+                                        aria-label="Dernière page"
+                                    >
+                                        »
+                                    </a>
+
+                                {% else %}
+
+                                    <span
+                                        class="page-link"
+                                        aria-hidden="true"
+                                    >
+                                        »
+                                    </span>
+
+                                {% endif %}
+
+                            </li>
+
+                        </ul>
+
+                    </nav>
+
+                </div>
+
+            {% endif %}
+
+
+        {% else %}
+
+            <!-- ========================================== -->
+            <!-- ÉTAT VIDE -->
+            <!-- ========================================== -->
+
+            <div class="text-center py-5 px-3">
+
+                <div
+                    class="
+                        rounded-circle
+                        bg-body-tertiary
+                        text-secondary
+                        d-inline-flex
+                        align-items-center
+                        justify-content-center
+                        mb-3
+                    "
+                    style="
+                        width: 76px;
+                        height: 76px;
+                    "
+                >
+                    <i
+                        class="
+                            bi
+                            bi-search
+                            fs-2
+                        "
+                        aria-hidden="true"
+                    ></i>
+                </div>
+
+
+                {% if filters_active %}
+
+                    <h2 class="h5 fw-semibold">
+                        Aucun résultat
+                    </h2>
+
+                    <p
+                        class="
+                            text-secondary
+                            mx-auto
+                            mb-4
+                        "
+                        style="max-width: 620px;"
+                    >
+                        Aucune prédiction ne correspond
+                        aux critères actuellement sélectionnés.
+                    </p>
+
+                    <a
+                        href="{% url 'predictions:history' %}"
+                        class="btn btn-outline-primary"
+                    >
+                        Réinitialiser les filtres
+                    </a>
+
+                {% else %}
+
+                    <h2 class="h5 fw-semibold">
+                        Aucun historique
+                    </h2>
+
+                    <p
+                        class="
+                            text-secondary
+                            mx-auto
+                            mb-4
+                        "
+                        style="max-width: 620px;"
+                    >
+                        Vos futures prédictions apparaîtront
+                        automatiquement dans cette page.
+                    </p>
+
+                    <a
+                        href="{% url 'predictions:predict' %}"
+                        class="btn btn-primary"
+                    >
+                        Nouvelle prédiction
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

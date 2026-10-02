@@ -1,0 +1,27 @@
+[run]
+branch = True
+source =
+    apps
+    config
+
+omit =
+    */migrations/*
+    */tests/*
+    */__pycache__/*
+    manage.py
+    config/asgi.py
+    config/wsgi.py
+
+[report]
+show_missing = True
+skip_covered = True
+precision = 1
+
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    if TYPE_CHECKING:
+
+[html]
+directory = htmlcov

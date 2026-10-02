@@ -1,0 +1,647 @@
+{% extends "base.html" %}
+
+{% block title %}
+Prédiction par lot | PredictAI
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- ================================================== -->
+    <!-- RETOUR DASHBOARD -->
+    <!-- ================================================== -->
+
+    <div class="mb-3">
+
+        <a
+            href="{% url 'dashboard:dashboard' %}"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Retour au dashboard
+        </a>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- CONTENU PRINCIPAL -->
+    <!-- ================================================== -->
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-10">
+
+
+            <!-- ========================================== -->
+            <!-- EN-TÊTE -->
+            <!-- ========================================== -->
+
+            <div
+                class="d-flex flex-column flex-lg-row
+                       justify-content-between
+                       align-items-lg-end
+                       gap-3 mb-4"
+            >
+
+                <div>
+
+                    <p class="text-primary fw-semibold small mb-1">
+                        ANALYSE EN MASSE
+                    </p>
+
+                    <h1 class="h3 fw-bold mb-2">
+                        Prédiction par lot
+                    </h1>
+
+                    <p class="text-secondary mb-0">
+                        Importez un fichier CSV contenant
+                        plusieurs clients afin d'analyser
+                        leur risque de churn en une seule fois.
+                    </p>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a
+                        href="{% url 'predictions:batch_template' %}"
+                        class="btn btn-outline-success"
+                    >
+                        <i class="bi bi-file-earmark-arrow-down me-1"></i>
+                        Modèle CSV
+                    </a>
+
+
+                    <a
+                        href="{% url 'predictions:batch_history' %}"
+                        class="btn btn-outline-secondary"
+                    >
+                        <i class="bi bi-clock-history me-1"></i>
+                        Historique
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- ERREUR DE TRAITEMENT -->
+            <!-- ========================================== -->
+
+            {% if processing_error %}
+
+                <div class="alert alert-danger">
+
+                    <div class="d-flex gap-2">
+
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+
+                        <div>
+
+                            <strong class="d-block mb-1">
+                                Impossible de traiter le fichier
+                            </strong>
+
+                            <div>
+                                {{ processing_error }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- ========================================== -->
+            <!-- IMPORT + FORMAT -->
+            <!-- ========================================== -->
+
+            <div class="row g-4">
+
+
+                <!-- ====================================== -->
+                <!-- IMPORT CSV -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-7">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4 p-md-5">
+
+                            <div class="text-center mb-4">
+
+                                <div
+                                    class="
+                                        rounded-circle
+                                        bg-primary-subtle
+                                        text-primary
+                                        d-inline-flex
+                                        align-items-center
+                                        justify-content-center
+                                        mb-3
+                                    "
+                                    style="
+                                        width: 76px;
+                                        height: 76px;
+                                    "
+                                >
+                                    <i
+                                        class="
+                                            bi
+                                            bi-file-earmark-spreadsheet
+                                            fs-2
+                                        "
+                                    ></i>
+                                </div>
+
+
+                                <h2 class="h5 fw-semibold mb-2">
+                                    Importer votre fichier CSV
+                                </h2>
+
+                                <p class="text-secondary small mb-0">
+                                    Jusqu'à 1 000 clients par fichier.
+                                </p>
+
+                            </div>
+
+
+                            <!-- FORMULAIRE -->
+
+                            <form
+                                method="post"
+                                enctype="multipart/form-data"
+                                novalidate
+                            >
+
+                                {% csrf_token %}
+
+
+                                <!-- ERREURS GLOBALES -->
+
+                                {% if form.non_field_errors %}
+
+                                    <div class="alert alert-danger">
+
+                                        {{ form.non_field_errors }}
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                <!-- FICHIER CSV -->
+
+                                <div class="mb-3">
+
+                                    <label
+                                        for="{{ form.csv_file.id_for_label }}"
+                                        class="form-label fw-semibold"
+                                    >
+                                        Fichier clients
+                                    </label>
+
+
+                                    {{ form.csv_file }}
+
+
+                                    <div class="form-text">
+                                        CSV UTF-8 · maximum 2 Mo
+                                    </div>
+
+
+                                    {% if form.csv_file.errors %}
+
+                                        <div class="text-danger small mt-2">
+
+                                            {% for error in form.csv_file.errors %}
+
+                                                <div>
+                                                    {{ error }}
+                                                </div>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- BOUTON -->
+
+                                <div class="d-grid mt-4">
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-primary btn-lg"
+                                    >
+                                        <i class="bi bi-stars me-1"></i>
+                                        Analyser le fichier
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================== -->
+                <!-- FORMAT ATTENDU -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-5">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4">
+
+                            <div
+                                class="
+                                    d-flex
+                                    align-items-center
+                                    gap-3
+                                    mb-3
+                                "
+                            >
+
+                                <div
+                                    class="
+                                        rounded-3
+                                        bg-success-subtle
+                                        text-success
+                                        d-flex
+                                        align-items-center
+                                        justify-content-center
+                                    "
+                                    style="
+                                        width: 44px;
+                                        height: 44px;
+                                        flex-shrink: 0;
+                                    "
+                                >
+                                    <i class="bi bi-check2-square"></i>
+                                </div>
+
+
+                                <div>
+
+                                    <h2 class="h5 fw-semibold mb-0">
+                                        Format attendu
+                                    </h2>
+
+                                    <small class="text-secondary">
+                                        19 variables obligatoires
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+
+                            <p class="text-secondary small">
+                                Les noms de colonnes doivent
+                                correspondre exactement aux variables
+                                attendues par le modèle PredictAI.
+                            </p>
+
+
+                            <!-- COLONNES -->
+
+                            <div
+                                class="d-flex flex-wrap gap-2"
+                                style="
+                                    max-height: 310px;
+                                    overflow-y: auto;
+                                "
+                            >
+
+                                {% for column in required_columns %}
+
+                                    <span
+                                        class="
+                                            badge
+                                            text-bg-light
+                                            border
+                                        "
+                                    >
+                                        {{ column }}
+                                    </span>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <hr class="my-4">
+
+
+                            <!-- TÉLÉCHARGEMENT MODÈLE -->
+
+                            <a
+                                href="{% url 'predictions:batch_template' %}"
+                                class="btn btn-outline-success w-100"
+                            >
+                                <i class="bi bi-download me-1"></i>
+                                Télécharger le modèle CSV
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- LOTS RÉCENTS -->
+            <!-- ========================================== -->
+
+            {% if recent_batches %}
+
+                <div class="card border-0 shadow-sm mt-4">
+
+
+                    <!-- HEADER -->
+
+                    <div
+                        class="
+                            card-header
+                            bg-white
+                            border-0
+                            p-4
+                        "
+                    >
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                align-items-center
+                                gap-3
+                            "
+                        >
+
+                            <div>
+
+                                <h2 class="h5 fw-semibold mb-1">
+                                    Lots récents
+                                </h2>
+
+                                <p class="text-secondary small mb-0">
+                                    Vos cinq derniers imports CSV.
+                                </p>
+
+                            </div>
+
+
+                            <a
+                                href="{% url 'predictions:batch_history' %}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Voir tout
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TABLE -->
+
+                    <div class="table-responsive">
+
+                        <table
+                            class="
+                                table
+                                table-hover
+                                align-middle
+                                mb-0
+                            "
+                        >
+
+                            <thead class="table-light">
+
+                                <tr>
+
+                                    <th class="ps-4">
+                                        Fichier
+                                    </th>
+
+                                    <th>
+                                        Date
+                                    </th>
+
+                                    <th>
+                                        Statut
+                                    </th>
+
+                                    <th>
+                                        Clients
+                                    </th>
+
+                                    <th>
+                                        Churn
+                                    </th>
+
+                                    <th class="text-end pe-4">
+                                        Action
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {% for batch in recent_batches %}
+
+                                    <tr>
+
+                                        <!-- FICHIER -->
+
+                                        <td class="ps-4">
+
+                                            <div class="fw-semibold">
+                                                {{ batch.original_filename }}
+                                            </div>
+
+                                            <small class="text-secondary">
+                                                Lot #{{ batch.pk }}
+                                            </small>
+
+                                        </td>
+
+
+                                        <!-- DATE -->
+
+                                        <td>
+
+                                            {{ batch.created_at|date:"d/m/Y" }}
+
+                                            <div class="small text-secondary">
+                                                {{ batch.created_at|date:"H:i" }}
+                                            </div>
+
+                                        </td>
+
+
+                                        <!-- STATUT -->
+
+                                        <td>
+
+                                            <span
+                                                class="
+                                                    badge
+                                                    {{ batch.status_badge_class }}
+                                                "
+                                            >
+                                                {{ batch.get_status_display }}
+                                            </span>
+
+                                        </td>
+
+
+                                        <!-- CLIENTS -->
+
+                                        <td>
+
+                                            {{ batch.successful_rows }}
+
+                                            <span class="text-secondary">
+                                                /
+                                                {{ batch.total_rows }}
+                                            </span>
+
+                                        </td>
+
+
+                                        <!-- CHURN -->
+
+                                        <td>
+
+                                            <span
+                                                class="
+                                                    fw-semibold
+                                                    text-danger
+                                                "
+                                            >
+                                                {{ batch.churn_count }}
+                                            </span>
+
+                                            <small class="text-secondary">
+                                                ({{ batch.churn_rate }}%)
+                                            </small>
+
+                                        </td>
+
+
+                                        <!-- ACTION -->
+
+                                        <td class="text-end pe-4">
+
+                                            <a
+                                                href="{% url 'predictions:batch_detail' batch.pk %}"
+                                                class="
+                                                    btn
+                                                    btn-sm
+                                                    btn-outline-primary
+                                                "
+                                            >
+                                                <i class="bi bi-eye me-1"></i>
+                                                Voir
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <!-- ====================================== -->
+                <!-- AUCUN LOT -->
+                <!-- ====================================== -->
+
+                <div
+                    class="
+                        card
+                        border-0
+                        shadow-sm
+                        mt-4
+                    "
+                >
+
+                    <div class="card-body text-center py-5">
+
+                        <div
+                            class="
+                                rounded-circle
+                                bg-body-tertiary
+                                text-secondary
+                                d-inline-flex
+                                align-items-center
+                                justify-content-center
+                                mb-3
+                            "
+                            style="
+                                width: 70px;
+                                height: 70px;
+                            "
+                        >
+                            <i class="bi bi-inbox fs-2"></i>
+                        </div>
+
+
+                        <h2 class="h6 fw-semibold">
+                            Aucun lot pour le moment
+                        </h2>
+
+
+                        <p class="text-secondary small mb-0">
+                            Votre prochain import CSV
+                            apparaîtra ici.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

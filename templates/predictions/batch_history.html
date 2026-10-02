@@ -1,0 +1,190 @@
+{% extends "base.html" %} {% block title %} Historique des imports | PredictAI
+{% endblock %} {% block content %}
+
+<div class="container py-4">
+  <!-- ================================================== -->
+  <!-- EN-TÊTE -->
+  <!-- ================================================== -->
+
+  <div
+    class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4"
+  >
+    <div>
+      <a
+        href="{% url 'predictions:batch' %}"
+        class="text-decoration-none text-secondary d-inline-flex align-items-center gap-2 mb-3"
+      >
+        <i class="bi bi-arrow-left"></i>
+        Retour au batch
+      </a>
+
+      <p class="text-primary fw-semibold small mb-1">IMPORTS CSV</p>
+
+      <h1 class="h3 fw-bold mb-1">Historique des imports</h1>
+
+      <p class="text-secondary mb-0">
+        Retrouvez tous vos traitements CSV réalisés avec PredictAI.
+      </p>
+    </div>
+
+    <div class="align-self-md-end">
+      <a href="{% url 'predictions:batch' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>
+        Nouvel import
+      </a>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- TABLEAU -->
+  <!-- ================================================== -->
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Fichier</th>
+
+            <th>Date</th>
+
+            <th>Statut</th>
+
+            <th>Clients</th>
+
+            <th>Succès</th>
+
+            <th>Churn</th>
+
+            <th class="text-end pe-4">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for batch in batches %}
+
+          <tr>
+            <td class="ps-4">
+              <div class="fw-semibold">{{ batch.original_filename }}</div>
+
+              <small class="text-secondary"> Lot #{{ batch.pk }} </small>
+            </td>
+
+            <td>
+              {{ batch.created_at|date:"d/m/Y" }}
+
+              <div class="small text-secondary">
+                {{ batch.created_at|date:"H:i" }}
+              </div>
+            </td>
+
+            <td>
+              <span class="badge {{ batch.status_badge_class }}">
+                {{ batch.get_status_display }}
+              </span>
+            </td>
+
+            <td>{{ batch.total_rows }}</td>
+
+            <td>
+              {{ batch.successful_rows }}
+
+              <div class="small text-secondary">{{ batch.success_rate }}%</div>
+            </td>
+
+            <td>
+              <span class="fw-semibold text-danger">
+                {{ batch.churn_count }}
+              </span>
+
+              <div class="small text-secondary">{{ batch.churn_rate }}%</div>
+            </td>
+
+            <td class="text-end pe-4">
+              <a
+                href="{% url 'predictions:batch_detail' batch.pk %}"
+                class="btn btn-sm btn-outline-primary"
+              >
+                <i class="bi bi-eye me-1"></i>
+                Voir
+              </a>
+            </td>
+          </tr>
+
+          {% empty %}
+
+          <tr>
+            <td colspan="7" class="text-center py-5">
+              <div
+                class="rounded-circle bg-body-tertiary text-secondary d-inline-flex align-items-center justify-content-center mb-3"
+                style="width: 72px; height: 72px"
+              >
+                <i class="bi bi-inbox fs-2"></i>
+              </div>
+
+              <h2 class="h6 fw-semibold">Aucun import</h2>
+
+              <p class="text-secondary small">
+                Vous n'avez encore traité aucun fichier CSV.
+              </p>
+
+              <a href="{% url 'predictions:batch' %}" class="btn btn-primary">
+                <i class="bi bi-upload me-1"></i>
+                Importer un fichier
+              </a>
+            </td>
+          </tr>
+
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- PAGINATION -->
+    <!-- ============================================== -->
+
+    {% if batches.paginator.num_pages > 1 %}
+
+    <div class="card-footer bg-white border-0 py-3">
+      <nav aria-label="Pagination">
+        <ul class="pagination justify-content-center mb-0">
+          {% if batches.has_previous %}
+
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="?page={{ batches.previous_page_number }}"
+            >
+              <i class="bi bi-chevron-left me-1"></i>
+              Précédent
+            </a>
+          </li>
+
+          {% endif %}
+
+          <li class="page-item disabled">
+            <span class="page-link">
+              Page {{ batches.number }} / {{ batches.paginator.num_pages }}
+            </span>
+          </li>
+
+          {% if batches.has_next %}
+
+          <li class="page-item">
+            <a class="page-link" href="?page={{ batches.next_page_number }}">
+              Suivant
+              <i class="bi bi-chevron-right ms-1"></i>
+            </a>
+          </li>
+
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Notifications | PredictAI
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div
+        class="
+            d-flex
+            flex-column
+            flex-lg-row
+            justify-content-between
+            align-items-lg-center
+            gap-3
+            mb-4
+        "
+    >
+
+        <div>
+
+            <p class="text-primary fw-semibold small mb-1">
+                CENTRE DE NOTIFICATIONS
+            </p>
+
+            <h1 class="h3 fw-bold mb-1">
+                Notifications
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Retrouvez les événements nécessitant
+                votre attention dans PredictAI.
+            </p>
+
+        </div>
+
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a
+                href="{% url 'notifications:activity' %}"
+                class="btn btn-outline-secondary"
+            >
+                <i
+                    class="
+                        bi
+                        bi-clock-history
+                        me-1
+                    "
+                    aria-hidden="true"
+                ></i>
+
+                Journal d'activité
+            </a>
+
+
+            {% if unread_count %}
+
+                <form
+                    method="post"
+                    action="{% url 'notifications:mark_all_read' %}"
+                >
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        <i
+                            class="
+                                bi
+                                bi-check2-all
+                                me-1
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        Tout marquer comme lu
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTRES -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <form
+                method="get"
+                class="
+                    d-flex
+                    flex-column
+                    flex-sm-row
+                    align-items-sm-end
+                    gap-3
+                "
+            >
+
+                <div class="flex-grow-1">
+
+                    <label
+                        for="notification-status"
+                        class="form-label fw-medium"
+                    >
+                        État
+                    </label>
+
+                    <select
+                        id="notification-status"
+                        name="status"
+                        class="form-select"
+                    >
+
+                        <option
+                            value="all"
+                            {% if current_status == "all" %}
+                                selected
+                            {% endif %}
+                        >
+                            Toutes les notifications
+                        </option>
+
+                        <option
+                            value="unread"
+                            {% if current_status == "unread" %}
+                                selected
+                            {% endif %}
+                        >
+                            Non lues
+                        </option>
+
+                        <option
+                            value="read"
+                            {% if current_status == "read" %}
+                                selected
+                            {% endif %}
+                        >
+                            Lues
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-outline-primary"
+                >
+                    <i
+                        class="bi bi-funnel me-1"
+                        aria-hidden="true"
+                    ></i>
+
+                    Filtrer
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- LISTE -->
+
+    <div class="card border-0 shadow-sm">
+
+        {% if page_obj.object_list %}
+
+            <div class="list-group list-group-flush">
+
+                {% for notification in page_obj %}
+
+                    <article
+                        class="
+                            list-group-item
+                            p-4
+                            {% if not notification.is_read %}
+                                bg-primary-subtle
+                            {% endif %}
+                        "
+                    >
+
+                        <div
+                            class="
+                                d-flex
+                                flex-column
+                                flex-md-row
+                                gap-3
+                            "
+                        >
+
+                            <div>
+
+                                <div
+                                    class="
+                                        rounded-circle
+                                        bg-body
+                                        border
+                                        d-flex
+                                        align-items-center
+                                        justify-content-center
+                                    "
+                                    style="
+                                        width: 48px;
+                                        height: 48px;
+                                    "
+                                >
+
+                                    <i
+                                        class="
+                                            bi
+                                            {{ notification.icon_class }}
+                                            {{ notification.text_class }}
+                                            fs-5
+                                        "
+                                        aria-hidden="true"
+                                    ></i>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="flex-grow-1">
+
+                                <div
+                                    class="
+                                        d-flex
+                                        flex-column
+                                        flex-sm-row
+                                        justify-content-between
+                                        gap-2
+                                    "
+                                >
+
+                                    <div>
+
+                                        <h2 class="h6 fw-semibold mb-1">
+                                            {{ notification.title }}
+                                        </h2>
+
+                                        {% if not notification.is_read %}
+
+                                            <span
+                                                class="
+                                                    badge
+                                                    text-bg-primary
+                                                    mb-2
+                                                "
+                                            >
+                                                Non lue
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    <time
+                                        class="
+                                            text-secondary
+                                            small
+                                        "
+                                        datetime="{{ notification.created_at|date:'c' }}"
+                                    >
+                                        {{ notification.created_at|date:"d/m/Y H:i" }}
+                                    </time>
+
+                                </div>
+
+
+                                <p
+                                    class="
+                                        text-secondary
+                                        mb-3
+                                    "
+                                >
+                                    {{ notification.message }}
+                                </p>
+
+
+                                <div
+                                    class="
+                                        d-flex
+                                        flex-wrap
+                                        gap-2
+                                    "
+                                >
+
+                                    {% if notification.url %}
+
+                                        <a
+                                            href="{{ notification.url }}"
+                                            class="
+                                                btn
+                                                btn-sm
+                                                btn-outline-primary
+                                            "
+                                        >
+                                            Ouvrir
+                                        </a>
+
+                                    {% endif %}
+
+
+                                    {% if not notification.is_read %}
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'notifications:mark_read' notification.pk %}"
+                                        >
+                                            {% csrf_token %}
+
+                                            <input
+                                                type="hidden"
+                                                name="next"
+                                                value="{% url 'notifications:list' %}?status={{ current_status }}"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="
+                                                    btn
+                                                    btn-sm
+                                                    btn-outline-secondary
+                                                "
+                                            >
+                                                <i
+                                                    class="
+                                                        bi
+                                                        bi-check2
+                                                        me-1
+                                                    "
+                                                    aria-hidden="true"
+                                                ></i>
+
+                                                Marquer comme lue
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+            {% if page_obj.paginator.num_pages > 1 %}
+
+                <div
+                    class="
+                        d-flex
+                        justify-content-between
+                        align-items-center
+                        flex-wrap
+                        gap-3
+                        p-4
+                        border-top
+                    "
+                >
+
+                    <span class="text-secondary small">
+                        Page
+                        {{ page_obj.number }}
+                        sur
+                        {{ page_obj.paginator.num_pages }}
+                    </span>
+
+
+                    <nav aria-label="Pagination des notifications">
+
+                        <ul class="pagination pagination-sm mb-0">
+
+                            {% if page_obj.has_previous %}
+
+                                <li class="page-item">
+
+                                    <a
+                                        class="page-link"
+                                        href="?status={{ current_status }}&page={{ page_obj.previous_page_number }}"
+                                    >
+                                        Précédent
+                                    </a>
+
+                                </li>
+
+                            {% endif %}
+
+
+                            {% if page_obj.has_next %}
+
+                                <li class="page-item">
+
+                                    <a
+                                        class="page-link"
+                                        href="?status={{ current_status }}&page={{ page_obj.next_page_number }}"
+                                    >
+                                        Suivant
+                                    </a>
+
+                                </li>
+
+                            {% endif %}
+
+                        </ul>
+
+                    </nav>
+
+                </div>
+
+            {% endif %}
+
+
+        {% else %}
+
+            <div class="text-center py-5 px-3">
+
+                <div
+                    class="
+                        rounded-circle
+                        bg-body-tertiary
+                        d-inline-flex
+                        align-items-center
+                        justify-content-center
+                        mb-3
+                    "
+                    style="
+                        width: 72px;
+                        height: 72px;
+                    "
+                >
+
+                    <i
+                        class="
+                            bi
+                            bi-bell-slash
+                            fs-2
+                            text-secondary
+                        "
+                        aria-hidden="true"
+                    ></i>
+
+                </div>
+
+                <h2 class="h5 fw-semibold">
+                    Aucune notification
+                </h2>
+
+                <p class="text-secondary mb-0">
+                    Aucun événement ne correspond
+                    au filtre sélectionné.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

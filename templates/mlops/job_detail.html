@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Réentraînement #{{ job.pk }} | PredictAI
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+
+        <a
+            href="{% url 'mlops:dashboard' %}"
+            class="text-decoration-none"
+        >
+            <i
+                class="bi bi-arrow-left me-1"
+                aria-hidden="true"
+            ></i>
+
+            Retour à l'administration ML
+        </a>
+
+    </div>
+
+
+    <div
+        class="
+            d-flex
+            flex-column
+            flex-md-row
+            justify-content-between
+            align-items-md-start
+            gap-3
+            mb-4
+        "
+    >
+
+        <div>
+
+            <p class="text-primary fw-semibold small mb-1">
+                RETRAINING
+            </p>
+
+            <h1 class="h3 fw-bold mb-1">
+                Job #{{ job.pk }}
+            </h1>
+
+            <p class="text-secondary mb-0">
+                {{ job.original_filename }}
+            </p>
+
+        </div>
+
+
+        <span
+            class="
+                badge
+                {{ job.status_badge_class }}
+                px-3
+                py-2
+            "
+        >
+            {{ job.get_status_display }}
+        </span>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- INFORMATIONS -->
+    <!-- ================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-1">
+                        Dataset
+                    </p>
+
+                    <div class="fw-semibold">
+                        {{ job.row_count }}
+                        ligne{{ job.row_count|pluralize:"s" }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-1">
+                        Entraînement
+                    </p>
+
+                    <div class="fw-semibold">
+                        {{ job.train_rows }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-1">
+                        Validation
+                    </p>
+
+                    <div class="fw-semibold">
+                        {{ job.validation_rows }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <p class="text-secondary small mb-1">
+                        Seuil candidat
+                    </p>
+
+                    <div class="fw-semibold">
+
+                        {% if job.threshold != None %}
+                            {{ job.threshold }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- MLFLOW -->
+    <!-- ================================================== -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h2 class="h5 fw-semibold mb-4">
+                MLflow
+            </h2>
+
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <small class="text-secondary">
+                        Expérience
+                    </small>
+
+                    <div class="fw-semibold">
+                        {{ job.experiment_name|default:"—" }}
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <small class="text-secondary">
+                        Registered Model
+                    </small>
+
+                    <div class="fw-semibold">
+                        {{ job.registered_model_name|default:"—" }}
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <small class="text-secondary">
+                        Run ID
+                    </small>
+
+                    <div>
+                        <code>
+                            {{ job.mlflow_run_id|default:"—" }}
+                        </code>
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <small class="text-secondary">
+                        Version candidate
+                    </small>
+
+                    <div class="fw-semibold">
+
+                        {% if job.registered_model_version %}
+                            v{{ job.registered_model_version }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- METRIQUES -->
+    <!-- ================================================== -->
+
+    {% if job.metrics %}
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body p-4">
+
+                <h2 class="h5 fw-semibold mb-4">
+                    Métriques de validation
+                </h2>
+
+
+                <div class="row g-3">
+
+                    {% for key, value in job.metrics.items %}
+
+                        <div class="col-6 col-lg-3">
+
+                            <div
+                                class="
+                                    border
+                                    rounded-3
+                                    p-3
+                                    h-100
+                                "
+                            >
+
+                                <small
+                                    class="
+                                        text-secondary
+                                        text-uppercase
+                                    "
+                                >
+                                    {{ key }}
+                                </small>
+
+                                <div
+                                    class="
+                                        h4
+                                        fw-bold
+                                        mt-2
+                                        mb-0
+                                    "
+                                >
+                                    {{ value }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- ERREUR -->
+    <!-- ================================================== -->
+
+    {% if job.status == "failed" %}
+
+        <div class="alert alert-danger">
+
+            <h2 class="h6 fw-semibold">
+                Le réentraînement a échoué
+            </h2>
+
+            <pre
+                class="
+                    small
+                    text-wrap
+                    mb-0
+                "
+            >{{ job.error_message }}</pre>
+
+        </div>
+
+    {% endif %}
+
+
+    {% if job.status == "succeeded" %}
+
+        <div class="alert alert-warning mb-0">
+
+            <strong>
+                Ce modèle est uniquement un candidat.
+            </strong>
+
+            Il n'a pas remplacé automatiquement
+            le modèle actif. Revenez au Registry
+            pour effectuer explicitement une promotion
+            après validation.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

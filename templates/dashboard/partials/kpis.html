@@ -1,0 +1,662 @@
+<!-- ====================================================== -->
+<!-- INDICATEURS CLÉS -->
+<!-- ====================================================== -->
+
+<section
+    class="mb-4"
+    aria-labelledby="dashboard-kpi-title"
+>
+
+    <!-- ================================================== -->
+    <!-- EN-TÊTE -->
+    <!-- ================================================== -->
+
+    <div
+        class="
+            d-flex
+            flex-column
+            flex-md-row
+            justify-content-between
+            align-items-md-end
+            gap-2
+            mb-3
+        "
+    >
+
+        <div>
+
+            <p
+                class="
+                    text-primary
+                    fw-semibold
+                    small
+                    mb-1
+                "
+            >
+                INDICATEURS CLÉS
+            </p>
+
+            <h2
+                id="dashboard-kpi-title"
+                class="h5 fw-bold mb-1"
+            >
+                Synthèse de l'analyse
+            </h2>
+
+            <p class="text-secondary small mb-0">
+                Les indicateurs ci-dessous respectent
+                les filtres actuellement appliqués.
+            </p>
+
+        </div>
+
+
+        <div
+            class="
+                d-flex
+                flex-wrap
+                gap-2
+            "
+            aria-label="Périmètre des indicateurs"
+        >
+
+            <span
+                class="
+                    badge
+                    rounded-pill
+                    text-bg-light
+                    border
+                    fw-normal
+                "
+            >
+                <i
+                    class="bi bi-calendar3 me-1"
+                    aria-hidden="true"
+                ></i>
+
+                {{ selected_period_label }}
+            </span>
+
+            <span
+                class="
+                    badge
+                    rounded-pill
+                    text-bg-light
+                    border
+                    fw-normal
+                "
+            >
+                {{ selected_source_label }}
+            </span>
+
+            <span
+                class="
+                    badge
+                    rounded-pill
+                    text-bg-light
+                    border
+                    fw-normal
+                "
+            >
+                {{ selected_risk_label }}
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- CARTES -->
+    <!-- ================================================== -->
+
+    <div class="row g-3">
+
+        <!-- ============================================== -->
+        <!-- TOTAL -->
+        <!-- ============================================== -->
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div
+                class="
+                    card
+                    border-0
+                    shadow-sm
+                    h-100
+                "
+            >
+
+                <div class="card-body p-4">
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-start
+                            gap-3
+                        "
+                    >
+
+                        <div>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-2
+                                "
+                            >
+                                Prédictions analysées
+                            </p>
+
+                            <div
+                                class="
+                                    display-6
+                                    fw-bold
+                                    mb-1
+                                "
+                            >
+                                {{ total_predictions }}
+                            </div>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-0
+                                "
+                            >
+                                Dans le périmètre sélectionné
+                            </p>
+
+                        </div>
+
+
+                        <div
+                            class="
+                                rounded-3
+                                bg-primary-subtle
+                                text-primary
+                                d-flex
+                                align-items-center
+                                justify-content-center
+                                flex-shrink-0
+                            "
+                            style="
+                                width: 46px;
+                                height: 46px;
+                            "
+                            aria-hidden="true"
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-bar-chart-line
+                                    fs-5
+                                "
+                            ></i>
+                        </div>
+
+                    </div>
+
+
+                    {% if total_predictions %}
+
+                        <hr class="my-3">
+
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                gap-2
+                                small
+                                mb-2
+                            "
+                        >
+
+                            <span class="text-secondary">
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-person
+                                        me-1
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                                Manuel
+
+                            </span>
+
+                            <strong>
+                                {{ individual_prediction_count }}
+                                ·
+                                {{ individual_prediction_percent }}%
+                            </strong>
+
+                        </div>
+
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                gap-2
+                                small
+                            "
+                        >
+
+                            <span class="text-secondary">
+
+                                <i
+                                    class="
+                                        bi
+                                        bi-file-earmark-spreadsheet
+                                        me-1
+                                    "
+                                    aria-hidden="true"
+                                ></i>
+
+                                CSV
+
+                            </span>
+
+                            <strong>
+                                {{ batch_prediction_count }}
+                                ·
+                                {{ batch_prediction_percent }}%
+                            </strong>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- CHURN -->
+        <!-- ============================================== -->
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div
+                class="
+                    card
+                    border-0
+                    shadow-sm
+                    h-100
+                "
+            >
+
+                <div class="card-body p-4">
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-start
+                            gap-3
+                        "
+                    >
+
+                        <div>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-2
+                                "
+                            >
+                                Départs probables
+                            </p>
+
+                            <div
+                                class="
+                                    display-6
+                                    fw-bold
+                                    text-danger
+                                    mb-1
+                                "
+                            >
+                                {{ churn_count }}
+                            </div>
+
+                            <p
+                                class="
+                                    text-danger
+                                    fw-semibold
+                                    small
+                                    mb-0
+                                "
+                            >
+                                {{ churn_rate }}%
+                                des prédictions
+                            </p>
+
+                        </div>
+
+
+                        <div
+                            class="
+                                rounded-3
+                                bg-danger-subtle
+                                text-danger
+                                d-flex
+                                align-items-center
+                                justify-content-center
+                                flex-shrink-0
+                            "
+                            style="
+                                width: 46px;
+                                height: 46px;
+                            "
+                            aria-hidden="true"
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-person-x
+                                    fs-5
+                                "
+                            ></i>
+                        </div>
+
+                    </div>
+
+
+                    {% if total_predictions %}
+
+                        <hr class="my-3">
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                small
+                            "
+                        >
+                            <span class="text-secondary">
+                                Sans départ probable
+                            </span>
+
+                            <strong>
+                                {{ no_churn_count }}
+                                ·
+                                {{ no_churn_rate }}%
+                            </strong>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- RISQUE ÉLEVÉ -->
+        <!-- ============================================== -->
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div
+                class="
+                    card
+                    border-0
+                    shadow-sm
+                    h-100
+                "
+            >
+
+                <div class="card-body p-4">
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-start
+                            gap-3
+                        "
+                    >
+
+                        <div>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-2
+                                "
+                            >
+                                Risque élevé
+                            </p>
+
+                            <div
+                                class="
+                                    display-6
+                                    fw-bold
+                                    mb-1
+                                "
+                            >
+                                {{ high_risk_count }}
+                            </div>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-0
+                                "
+                            >
+                                {{ high_risk_percent }}%
+                                du périmètre analysé
+                            </p>
+
+                        </div>
+
+
+                        <div
+                            class="
+                                rounded-3
+                                bg-warning-subtle
+                                text-warning-emphasis
+                                d-flex
+                                align-items-center
+                                justify-content-center
+                                flex-shrink-0
+                            "
+                            style="
+                                width: 46px;
+                                height: 46px;
+                            "
+                            aria-hidden="true"
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-exclamation-triangle
+                                    fs-5
+                                "
+                            ></i>
+                        </div>
+
+                    </div>
+
+
+                    {% if total_predictions %}
+
+                        <hr class="my-3">
+
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                small
+                                mb-2
+                            "
+                        >
+                            <span class="text-secondary">
+                                Risque modéré
+                            </span>
+
+                            <strong>
+                                {{ medium_risk_count }}
+                            </strong>
+                        </div>
+
+
+                        <div
+                            class="
+                                d-flex
+                                justify-content-between
+                                small
+                            "
+                        >
+                            <span class="text-secondary">
+                                Risque faible
+                            </span>
+
+                            <strong>
+                                {{ low_risk_count }}
+                            </strong>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- PROBABILITÉ MOYENNE -->
+        <!-- ============================================== -->
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div
+                class="
+                    card
+                    border-0
+                    shadow-sm
+                    h-100
+                "
+            >
+
+                <div class="card-body p-4">
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-between
+                            align-items-start
+                            gap-3
+                        "
+                    >
+
+                        <div>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-2
+                                "
+                            >
+                                Probabilité moyenne
+                            </p>
+
+                            <div
+                                class="
+                                    display-6
+                                    fw-bold
+                                    mb-1
+                                "
+                            >
+                                {{ average_probability_percent }}%
+                            </div>
+
+                            <p
+                                class="
+                                    text-secondary
+                                    small
+                                    mb-0
+                                "
+                            >
+                                Probabilité moyenne de churn
+                            </p>
+
+                        </div>
+
+
+                        <div
+                            class="
+                                rounded-3
+                                bg-info-subtle
+                                text-info-emphasis
+                                d-flex
+                                align-items-center
+                                justify-content-center
+                                flex-shrink-0
+                            "
+                            style="
+                                width: 46px;
+                                height: 46px;
+                            "
+                            aria-hidden="true"
+                        >
+                            <i
+                                class="
+                                    bi
+                                    bi-speedometer2
+                                    fs-5
+                                "
+                            ></i>
+                        </div>
+
+                    </div>
+
+
+                    {% if total_predictions %}
+
+                        <hr class="my-3">
+
+                        <p
+                            class="
+                                text-secondary
+                                small
+                                mb-0
+                            "
+                        >
+                            Calculée sur
+                            <strong>
+                                {{ total_predictions }}
+                            </strong>
+                            prédiction{{ total_predictions|pluralize:"s" }}.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

@@ -1,0 +1,140 @@
+from rest_framework import status
+from rest_framework.authtoken.models import (
+    Token,
+)
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+)
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .api_serializers import (
+    CurrentUserSerializer,
+    TokenLoginSerializer,
+)
+
+
+# ============================================================
+# CRÉATION TOKEN
+# ============================================================
+
+
+class TokenCreateAPIView(APIView):
+    """
+    POST /api/v1/auth/token/
+    """
+
+    authentication_classes = []
+
+    permission_classes = [
+        AllowAny,
+    ]
+
+    def post(
+        self,
+        request,
+    ):
+        serializer = (
+            TokenLoginSerializer(
+                data=request.data,
+                context={
+                    "request": request,
+                },
+            )
+        )
+
+        serializer.is_valid(
+            raise_exception=True
+        )
+
+        user = serializer.validated_data[
+            "user"
+        ]
+
+        token, _ = (
+            Token.objects.get_or_create(
+                user=user
+            )
+        )
+
+        return Response(
+            {
+                "token": token.key,
+                "token_type": "Token",
+                "user": {
+                    "id": user.pk,
+                    "email": user.email,
+                    "first_name": (
+                        user.first_name
+                    ),
+                    "last_name": (
+                        user.last_name
+                    ),
+                    "role": user.role,
+                },
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+# ============================================================
+# RÉVOCATION TOKEN
+# ============================================================
+
+
+class TokenRevokeAPIView(APIView):
+    """
+    POST /api/v1/auth/token/revoke/
+    """
+
+    permission_classes = [
+        IsAuthenticated,
+    ]
+
+    def post(
+        self,
+        request,
+    ):
+        Token.objects.filter(
+            user=request.user
+        ).delete()
+
+        return Response(
+            status=(
+                status.HTTP_204_NO_CONTENT
+            ),
+        )
+
+
+# ============================================================
+# UTILISATEUR COURANT
+# ============================================================
+
+
+class CurrentUserAPIView(APIView):
+    """
+    GET /api/v1/me/
+
+    Retourne uniquement les informations
+    de l'utilisateur correspondant au token.
+    """
+
+    permission_classes = [
+        IsAuthenticated,
+    ]
+
+    def get(
+        self,
+        request,
+    ):
+        serializer = (
+            CurrentUserSerializer(
+                request.user
+            )
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK,
+        )

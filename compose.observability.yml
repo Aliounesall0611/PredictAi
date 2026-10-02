@@ -1,0 +1,244 @@
+services:
+
+  # ==========================================================
+  # PROMETHEUS
+  # ==========================================================
+
+  prometheus:
+
+    image: prom/prometheus:v3.15.0
+
+    restart: unless-stopped
+
+    command:
+
+      - --config.file=/etc/prometheus/prometheus.yml
+
+      - --storage.tsdb.path=/prometheus
+
+      - --storage.tsdb.retention.time=15d
+
+      - --web.enable-lifecycle
+
+    volumes:
+
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+      - ./monitoring/prometheus/rules:/etc/prometheus/rules:ro
+
+      - prometheus_data:/prometheus
+
+    ports:
+
+      - "127.0.0.1:9090:9090"
+
+    depends_on:
+
+      web:
+
+        condition: service_started
+
+      celery-exporter:
+
+        condition: service_started
+
+      redis-exporter:
+
+        condition: service_started
+
+      postgres-exporter:
+
+        condition: service_started
+
+
+  # ==========================================================
+  # GRAFANA
+  # ==========================================================
+
+  grafana:
+
+    image: grafana/grafana:13.2.2
+
+    restart: unless-stopped
+
+    env_file:
+
+      - ${PREDICTAI_ENV_FILE:-.env.docker}
+
+    environment:
+
+      GF_USERS_ALLOW_SIGN_UP: "false"
+
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+
+    volumes:
+
+      - grafana_data:/var/lib/grafana
+
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    ports:
+
+      - "127.0.0.1:3000:3000"
+
+    depends_on:
+
+      - prometheus
+
+      - loki
+
+
+  # ==========================================================
+  # CELERY EXPORTER
+  # ==========================================================
+
+  celery-exporter:
+
+    image: danihodovic/celery-exporter:0.12.2
+
+    restart: unless-stopped
+
+    command:
+
+      - --broker-url=redis://redis:6379/0
+
+      - --retry-interval=5
+
+    expose:
+
+      - "9808"
+
+    depends_on:
+
+      redis:
+
+        condition: service_healthy
+
+
+  # ==========================================================
+  # REDIS EXPORTER
+  # ==========================================================
+
+  redis-exporter:
+
+    image: oliver006/redis_exporter:v1.88.0
+
+    restart: unless-stopped
+
+    environment:
+
+      REDIS_ADDR: redis://redis:6379
+
+    expose:
+
+      - "9121"
+
+    depends_on:
+
+      redis:
+
+        condition: service_healthy
+
+
+  # ==========================================================
+  # POSTGRES EXPORTER
+  # ==========================================================
+
+  postgres-exporter:
+
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.20.1
+
+    restart: unless-stopped
+
+    env_file:
+
+      - ${PREDICTAI_ENV_FILE:-.env.docker}
+
+    expose:
+
+      - "9187"
+
+    depends_on:
+
+      db:
+
+        condition: service_healthy
+
+
+  # ==========================================================
+  # LOKI
+  # ==========================================================
+
+  loki:
+
+    image: grafana/loki:3.7.0
+
+    restart: unless-stopped
+
+    command:
+
+      - -config.file=/etc/loki/loki-config.yml
+
+    volumes:
+
+      - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+
+      - loki_data:/tmp/loki
+
+    ports:
+
+      - "127.0.0.1:3100:3100"
+
+
+  # ==========================================================
+  # GRAFANA ALLOY
+  # ==========================================================
+
+  alloy:
+
+    image: grafana/alloy:v1.20.1
+
+    restart: unless-stopped
+
+    user: "0"
+
+    command:
+
+      - run
+
+      - --server.http.listen-addr=0.0.0.0:12345
+
+      - --storage.path=/var/lib/alloy/data
+
+      - /etc/alloy/config.alloy
+
+    volumes:
+
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+      - alloy_data:/var/lib/alloy/data
+
+    ports:
+
+      - "127.0.0.1:12345:12345"
+
+    depends_on:
+
+      - loki
+
+
+volumes:
+
+  prometheus_data:
+
+  grafana_data:
+
+  loki_data:
+
+  alloy_data:

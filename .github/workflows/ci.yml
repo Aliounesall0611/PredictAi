@@ -1,0 +1,268 @@
+name: PredictAI CI
+
+
+on:
+
+  push:
+    branches:
+      - main
+      - master
+      - develop
+
+  pull_request:
+    branches:
+      - main
+      - master
+      - develop
+
+
+permissions:
+  contents: read
+
+
+# ============================================================
+# TESTS
+# ============================================================
+
+jobs:
+
+  tests:
+
+    name: Django tests
+
+    runs-on: ubuntu-latest
+
+
+    # --------------------------------------------------------
+    # VARIABLES
+    # --------------------------------------------------------
+
+    env:
+
+      SECRET_KEY: >
+        ci-only-secret-key-predictai-not-for-production-123456789
+
+      DEBUG: "false"
+
+      ALLOWED_HOSTS: >
+        localhost,127.0.0.1,testserver
+
+      PREDICTAI_ENV: development
+
+
+      POSTGRES_DB: predictai_ci
+
+      POSTGRES_USER: predictai_ci
+
+      POSTGRES_PASSWORD: predictai_ci_password
+
+      POSTGRES_HOST: 127.0.0.1
+
+      POSTGRES_PORT: "5432"
+
+      POSTGRES_CONN_MAX_AGE: "0"
+
+
+      REDIS_HOST: 127.0.0.1
+
+      REDIS_PORT: "6379"
+
+
+      PREDICTAI_CACHE_BACKEND: locmem
+
+      PREDICTAI_RATE_LIMIT_ENABLED: "false"
+
+
+      PREDICTAI_CSP_ENABLED: "true"
+
+      PREDICTAI_CSP_REPORT_ONLY: "true"
+
+
+      PREDICTAI_TRUST_PROXY_HEADERS: "false"
+
+      SECURE_SSL_REDIRECT: "false"
+
+      SESSION_COOKIE_SECURE: "false"
+
+      CSRF_COOKIE_SECURE: "false"
+
+
+      PREDICTAI_MODEL_SOURCE: local
+
+      PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL: "true"
+
+      MLFLOW_TRACKING_URI: >
+        http://127.0.0.1:5050
+
+      MLFLOW_EXPERIMENT_NAME: >
+        PredictAI-Churn-CI
+
+      MLFLOW_REGISTERED_MODEL_NAME: >
+        PredictAI-Churn-Model
+
+      MLFLOW_REGISTERED_MODEL_ALIAS: >
+        champion
+
+
+      LOG_LEVEL: WARNING
+
+
+    # --------------------------------------------------------
+    # SERVICES
+    # --------------------------------------------------------
+
+    services:
+
+      postgres:
+
+        image: postgres:17-alpine
+
+        env:
+
+          POSTGRES_DB: predictai_ci
+
+          POSTGRES_USER: predictai_ci
+
+          POSTGRES_PASSWORD: predictai_ci_password
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd
+          "pg_isready -U predictai_ci -d predictai_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+
+      redis:
+
+        image: redis:7.4-alpine
+
+        ports:
+          - 6379:6379
+
+        options: >-
+          --health-cmd
+          "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+
+    # --------------------------------------------------------
+    # STEPS
+    # --------------------------------------------------------
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+
+        with:
+          python-version: "3.13"
+
+          cache: pip
+
+
+      - name: Upgrade pip
+        run: |
+          python -m pip install --upgrade pip
+
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+
+
+      - name: Django system check
+        run: |
+          python manage.py check
+
+
+      - name: Check pending migrations
+        run: |
+          python manage.py makemigrations --check --dry-run
+
+
+      - name: Apply migrations
+        run: |
+          python manage.py migrate --noinput
+
+
+      - name: Collect static files
+        run: |
+          python manage.py collectstatic --noinput
+
+
+      - name: Run tests with coverage
+        run: |
+          python -m coverage erase
+          python -m coverage run -m pytest
+          python -m coverage report
+          python -m coverage xml
+          python -m coverage html
+
+
+      - name: Upload coverage report
+        if: always()
+
+        uses: actions/upload-artifact@v4
+
+        with:
+          name: predictai-coverage
+
+          path: |
+            coverage.xml
+            htmlcov/
+
+          if-no-files-found: ignore
+
+
+  # ==========================================================
+  # DOCKER BUILD
+  # ==========================================================
+
+  docker:
+
+    name: Docker build
+
+    runs-on: ubuntu-latest
+
+    needs:
+      - tests
+
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+
+      - name: Build PredictAI image
+        uses: docker/build-push-action@v6
+
+        with:
+          context: .
+
+          file: ./Dockerfile
+
+          push: false
+
+          tags: |
+            predictai:ci
+
+          cache-from: |
+            type=gha
+
+          cache-to: |
+            type=gha,mode=max

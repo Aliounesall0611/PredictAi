@@ -1,0 +1,112 @@
+{% if messages %}
+
+    <section
+        class="
+            container-fluid
+            px-3
+            px-md-4
+            pt-3
+            pa-flash-container
+        "
+        aria-label="Messages système"
+    >
+
+        {% for message in messages %}
+
+            <div
+                class="
+                    alert
+                    alert-dismissible
+                    fade
+                    show
+                    d-flex
+                    align-items-start
+                    gap-2
+                    shadow-sm
+
+                    {% if message.tags == 'error' %}
+                        alert-danger
+                    {% elif message.tags == 'warning' %}
+                        alert-warning
+                    {% elif message.tags == 'success' %}
+                        alert-success
+                    {% else %}
+                        alert-info
+                    {% endif %}
+                "
+
+                {% if message.tags == "error" %}
+                    role="alert"
+                    aria-live="assertive"
+                {% else %}
+                    role="status"
+                    aria-live="polite"
+                {% endif %}
+
+                data-pa-flash
+            >
+
+                <!-- ========================================== -->
+                <!-- ICÔNE -->
+                <!-- ========================================== -->
+
+                <span
+                    class="
+                        d-inline-flex
+                        align-items-center
+                        justify-content-center
+                        flex-shrink-0
+                    "
+                    aria-hidden="true"
+                >
+
+                    {% if message.tags == "success" %}
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                    {% elif message.tags == "error" %}
+
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+
+                    {% elif message.tags == "warning" %}
+
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+
+                    {% else %}
+
+                        <i class="bi bi-info-circle-fill"></i>
+
+                    {% endif %}
+
+                </span>
+
+
+                <!-- ========================================== -->
+                <!-- MESSAGE -->
+                <!-- ========================================== -->
+
+                <div class="flex-grow-1">
+
+                    {{ message }}
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- FERMER -->
+                <!-- ========================================== -->
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Fermer le message"
+                ></button>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+{% endif %}

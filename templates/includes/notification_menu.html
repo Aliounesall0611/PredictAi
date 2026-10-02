@@ -1,0 +1,383 @@
+{% if notification_user.is_authenticated %}
+
+<div class="dropdown">
+
+    <button
+        class="
+            btn
+            btn-outline-secondary
+            position-relative
+        "
+        type="button"
+        data-bs-toggle="dropdown"
+        data-bs-auto-close="outside"
+        aria-expanded="false"
+        aria-label="
+            Notifications,
+            {{ notification_unread_count }}
+            non lue{{ notification_unread_count|pluralize }}
+        "
+    >
+
+        <i
+            class="bi bi-bell"
+            aria-hidden="true"
+        ></i>
+
+        {% if notification_unread_count %}
+
+            <span
+                class="
+                    position-absolute
+                    top-0
+                    start-100
+                    translate-middle
+                    badge
+                    rounded-pill
+                    bg-danger
+                "
+            >
+                {% if notification_unread_count > 99 %}
+                    99+
+                {% else %}
+                    {{ notification_unread_count }}
+                {% endif %}
+
+                <span class="visually-hidden">
+                    notifications non lues
+                </span>
+
+            </span>
+
+        {% endif %}
+
+    </button>
+
+
+    <div
+        class="
+            dropdown-menu
+            dropdown-menu-end
+            shadow
+            border-0
+            p-0
+        "
+        style="
+            width: min(380px, 92vw);
+            max-height: 520px;
+            overflow-y: auto;
+        "
+    >
+
+        <div
+            class="
+                d-flex
+                justify-content-between
+                align-items-center
+                p-3
+                border-bottom
+            "
+        >
+
+            <div>
+
+                <div class="fw-semibold">
+                    Notifications
+                </div>
+
+                <small class="text-secondary">
+                    {{ notification_unread_count }}
+                    non lue{{ notification_unread_count|pluralize }}
+                </small>
+
+            </div>
+
+
+            <a
+                href="{% url 'notifications:list' %}"
+                class="
+                    btn
+                    btn-sm
+                    btn-outline-secondary
+                "
+            >
+                Voir tout
+            </a>
+
+        </div>
+
+
+        {% if notification_recent_items %}
+
+            <div class="list-group list-group-flush">
+
+                {% for notification in notification_recent_items %}
+
+                    {% if notification.is_read %}
+
+                        {% if notification.url %}
+
+                            <a
+                                href="{{ notification.url }}"
+                                class="
+                                    list-group-item
+                                    list-group-item-action
+                                    py-3
+                                "
+                            >
+
+                        {% else %}
+
+                            <a
+                                href="{% url 'notifications:list' %}"
+                                class="
+                                    list-group-item
+                                    list-group-item-action
+                                    py-3
+                                "
+                            >
+
+                        {% endif %}
+
+                                <div
+                                    class="
+                                        d-flex
+                                        gap-3
+                                    "
+                                >
+
+                                    <i
+                                        class="
+                                            bi
+                                            {{ notification.icon_class }}
+                                            {{ notification.text_class }}
+                                            fs-5
+                                        "
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    <div class="min-w-0">
+
+                                        <div class="fw-semibold small">
+                                            {{ notification.title }}
+                                        </div>
+
+                                        <div
+                                            class="
+                                                text-secondary
+                                                small
+                                            "
+                                        >
+                                            {{ notification.message|truncatechars:100 }}
+                                        </div>
+
+                                        <small class="text-secondary">
+                                            {{ notification.created_at|timesince }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </a>
+
+
+                    {% else %}
+
+                        <form
+                            method="post"
+                            action="{% url 'notifications:mark_read' notification.pk %}"
+                            class="m-0"
+                        >
+                            {% csrf_token %}
+
+                            {% if notification.url %}
+
+                                <input
+                                    type="hidden"
+                                    name="next"
+                                    value="{{ notification.url }}"
+                                >
+
+                            {% else %}
+
+                                <input
+                                    type="hidden"
+                                    name="next"
+                                    value="{% url 'notifications:list' %}"
+                                >
+
+                            {% endif %}
+
+
+                            <button
+                                type="submit"
+                                class="
+                                    list-group-item
+                                    list-group-item-action
+                                    border-0
+                                    rounded-0
+                                    py-3
+                                    text-start
+                                    bg-primary-subtle
+                                "
+                            >
+
+                                <div
+                                    class="
+                                        d-flex
+                                        gap-3
+                                    "
+                                >
+
+                                    <i
+                                        class="
+                                            bi
+                                            {{ notification.icon_class }}
+                                            {{ notification.text_class }}
+                                            fs-5
+                                        "
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    <div class="flex-grow-1">
+
+                                        <div
+                                            class="
+                                                d-flex
+                                                justify-content-between
+                                                gap-2
+                                            "
+                                        >
+
+                                            <span class="fw-semibold small">
+                                                {{ notification.title }}
+                                            </span>
+
+                                            <span
+                                                class="
+                                                    badge
+                                                    bg-primary
+                                                    rounded-pill
+                                                "
+                                            >
+                                                Nouveau
+                                            </span>
+
+                                        </div>
+
+                                        <div
+                                            class="
+                                                text-secondary
+                                                small
+                                                mt-1
+                                            "
+                                        >
+                                            {{ notification.message|truncatechars:100 }}
+                                        </div>
+
+                                        <small class="text-secondary">
+                                            {{ notification.created_at|timesince }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="text-center p-4">
+
+                <i
+                    class="
+                        bi
+                        bi-bell-slash
+                        fs-3
+                        text-secondary
+                    "
+                    aria-hidden="true"
+                ></i>
+
+                <p
+                    class="
+                        text-secondary
+                        small
+                        mt-2
+                        mb-0
+                    "
+                >
+                    Aucune notification.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        <div
+            class="
+                d-flex
+                justify-content-between
+                gap-2
+                p-3
+                border-top
+                bg-body-tertiary
+            "
+        >
+
+            <a
+                href="{% url 'notifications:list' %}"
+                class="
+                    text-decoration-none
+                    small
+                "
+            >
+                <i
+                    class="
+                        bi
+                        bi-bell
+                        me-1
+                    "
+                    aria-hidden="true"
+                ></i>
+
+                Notifications
+            </a>
+
+
+            <a
+                href="{% url 'notifications:activity' %}"
+                class="
+                    text-decoration-none
+                    small
+                "
+            >
+                <i
+                    class="
+                        bi
+                        bi-clock-history
+                        me-1
+                    "
+                    aria-hidden="true"
+                ></i>
+
+                Activité
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}

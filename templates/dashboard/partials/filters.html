@@ -1,0 +1,338 @@
+<div
+    class="
+        card
+        border-0
+        shadow-sm
+        mb-4
+    "
+>
+    <div class="card-body p-4">
+
+        <div
+            class="
+                d-flex
+                flex-column
+                flex-lg-row
+                justify-content-between
+                align-items-lg-center
+                gap-3
+                mb-3
+            "
+        >
+            <div>
+                <div
+                    class="
+                        d-flex
+                        align-items-center
+                        gap-2
+                        mb-1
+                    "
+                >
+                    <i
+                        class="
+                            bi
+                            bi-funnel
+                            text-primary
+                        "
+                        aria-hidden="true"
+                    ></i>
+
+                    <h2 class="h6 fw-semibold mb-0">
+                        Filtres analytiques
+                    </h2>
+                </div>
+
+                <p class="text-secondary small mb-0">
+                    Affinez les indicateurs et graphiques
+                    affichés sur votre tableau de bord.
+                </p>
+            </div>
+
+            {% if filters_active %}
+
+                <a
+                    href="{% url 'dashboard:dashboard' %}"
+                    class="btn btn-sm btn-outline-secondary"
+                >
+                    <i
+                        class="bi bi-arrow-counterclockwise me-1"
+                        aria-hidden="true"
+                    ></i>
+
+                    Réinitialiser
+                </a>
+
+            {% endif %}
+        </div>
+
+
+        <form
+            method="get"
+            action="{% url 'dashboard:dashboard' %}"
+            class="row g-3 align-items-end"
+        >
+
+            <!-- ========================================== -->
+            <!-- PÉRIODE -->
+            <!-- ========================================== -->
+
+            <div class="col-md-4">
+
+                <label
+                    for="dashboard-period"
+                    class="form-label fw-medium"
+                >
+                    Période
+                </label>
+
+                <select
+                    id="dashboard-period"
+                    name="period"
+                    class="form-select"
+                >
+                    <option
+                        value="7"
+                        {% if dashboard_filters.period == "7" %}
+                            selected
+                        {% endif %}
+                    >
+                        7 derniers jours
+                    </option>
+
+                    <option
+                        value="30"
+                        {% if dashboard_filters.period == "30" %}
+                            selected
+                        {% endif %}
+                    >
+                        30 derniers jours
+                    </option>
+
+                    <option
+                        value="90"
+                        {% if dashboard_filters.period == "90" %}
+                            selected
+                        {% endif %}
+                    >
+                        90 derniers jours
+                    </option>
+
+                    <option
+                        value="all"
+                        {% if dashboard_filters.period == "all" %}
+                            selected
+                        {% endif %}
+                    >
+                        Toute la période
+                    </option>
+                </select>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- SOURCE -->
+            <!-- ========================================== -->
+
+            <div class="col-md-3">
+
+                <label
+                    for="dashboard-source"
+                    class="form-label fw-medium"
+                >
+                    Origine
+                </label>
+
+                <select
+                    id="dashboard-source"
+                    name="source"
+                    class="form-select"
+                >
+                    <option
+                        value="all"
+                        {% if dashboard_filters.source == "all" %}
+                            selected
+                        {% endif %}
+                    >
+                        Toutes les sources
+                    </option>
+
+                    <option
+                        value="manual"
+                        {% if dashboard_filters.source == "manual" %}
+                            selected
+                        {% endif %}
+                    >
+                        Manuel
+                    </option>
+
+                    <option
+                        value="batch"
+                        {% if dashboard_filters.source == "batch" %}
+                            selected
+                        {% endif %}
+                    >
+                        CSV
+                    </option>
+                </select>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- RISQUE -->
+            <!-- ========================================== -->
+
+            <div class="col-md-3">
+
+                <label
+                    for="dashboard-risk"
+                    class="form-label fw-medium"
+                >
+                    Niveau de risque
+                </label>
+
+                <select
+                    id="dashboard-risk"
+                    name="risk"
+                    class="form-select"
+                >
+                    <option
+                        value="all"
+                        {% if dashboard_filters.risk == "all" %}
+                            selected
+                        {% endif %}
+                    >
+                        Tous les risques
+                    </option>
+
+                    <option
+                        value="low"
+                        {% if dashboard_filters.risk == "low" %}
+                            selected
+                        {% endif %}
+                    >
+                        Faible
+                    </option>
+
+                    <option
+                        value="medium"
+                        {% if dashboard_filters.risk == "medium" %}
+                            selected
+                        {% endif %}
+                    >
+                        Modéré
+                    </option>
+
+                    <option
+                        value="high"
+                        {% if dashboard_filters.risk == "high" %}
+                            selected
+                        {% endif %}
+                    >
+                        Élevé
+                    </option>
+                </select>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- ACTION -->
+            <!-- ========================================== -->
+
+            <div class="col-md-2 d-grid">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    <i
+                        class="bi bi-funnel-fill me-1"
+                        aria-hidden="true"
+                    ></i>
+
+                    Appliquer
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- ============================================== -->
+        <!-- FILTRES ACTIFS -->
+        <!-- ============================================== -->
+
+        <div
+            class="
+                d-flex
+                flex-wrap
+                align-items-center
+                gap-2
+                mt-3
+                pt-3
+                border-top
+            "
+            aria-label="Filtres actuellement appliqués"
+        >
+
+            <span class="text-secondary small">
+                Vue actuelle :
+            </span>
+
+            <span
+                class="
+                    badge
+                    rounded-pill
+                    text-bg-light
+                    border
+                    fw-normal
+                "
+            >
+                <i
+                    class="bi bi-calendar3 me-1"
+                    aria-hidden="true"
+                ></i>
+
+                {{ selected_period_label }}
+            </span>
+
+            <span
+                class="
+                    badge
+                    rounded-pill
+                    text-bg-light
+                    border
+                    fw-normal
+                "
+            >
+                <i
+                    class="bi bi-diagram-3 me-1"
+                    aria-hidden="true"
+                ></i>
+
+                {{ selected_source_label }}
+            </span>
+
+            <span
+                class="
+                    badge
+                    rounded-pill
+                    text-bg-light
+                    border
+                    fw-normal
+                "
+            >
+                <i
+                    class="bi bi-shield-check me-1"
+                    aria-hidden="true"
+                ></i>
+
+                {{ selected_risk_label }}
+            </span>
+
+        </div>
+
+    </div>
+</div>

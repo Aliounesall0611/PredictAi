@@ -1,0 +1,1837 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %}
+Tableau de bord | PredictAI
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+    /* ====================================================== */
+    /* DASHBOARD RESPONSIVE                                   */
+    /* ====================================================== */
+
+    .dashboard-page {
+        min-width: 0;
+    }
+
+    .dashboard-page .card,
+    .dashboard-page .row > * {
+        min-width: 0;
+    }
+
+    .dashboard-plot {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .dashboard-header-actions {
+        flex-shrink: 0;
+    }
+
+    .dashboard-data-summary summary {
+        cursor: pointer;
+    }
+
+    .dashboard-data-summary summary:focus-visible {
+        outline: 3px solid rgba(13, 110, 253, 0.35);
+        outline-offset: 3px;
+        border-radius: 0.25rem;
+    }
+
+
+    /* ====================================================== */
+    /* MOBILE                                                 */
+    /* ====================================================== */
+
+    @media (max-width: 575.98px) {
+
+        .dashboard-page {
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+        }
+
+        .dashboard-header-actions {
+            display: grid !important;
+            grid-template-columns: 1fr;
+            width: 100%;
+        }
+
+        .dashboard-header-actions .btn {
+            width: 100%;
+        }
+
+        .dashboard-plot {
+            height: 260px !important;
+            min-height: 260px !important;
+        }
+
+        .dashboard-page .card-body {
+            padding: 1rem !important;
+        }
+
+        .dashboard-page .display-6 {
+            font-size: 2rem;
+        }
+
+    }
+
+
+    /* ====================================================== */
+    /* RÉDUCTION DES ANIMATIONS                               */
+    /* ====================================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .dashboard-page *,
+        .dashboard-page *::before,
+        .dashboard-page *::after {
+            scroll-behavior: auto !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+
+    }
+</style>
+
+
+<div class="container-fluid py-4 dashboard-page">
+
+    <!-- ================================================== -->
+    <!-- EN-TÊTE -->
+    <!-- ================================================== -->
+
+    <div
+        class="
+            d-flex
+            flex-column
+            flex-md-row
+            justify-content-between
+            align-items-md-center
+            gap-3
+            mb-4
+        "
+    >
+
+        <div>
+
+            <p class="text-primary fw-semibold small mb-1">
+                VUE D'ENSEMBLE
+            </p>
+
+            <h1 class="h3 fw-bold mb-1">
+                Tableau de bord
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Analysez vos prédictions de churn,
+                les niveaux de risque
+                et votre activité PredictAI.
+            </p>
+
+        </div>
+
+
+        <div
+            class="
+                d-flex
+                flex-wrap
+                gap-2
+                dashboard-header-actions
+            "
+        >
+
+            <a
+                href="{% url 'predictions:history' %}"
+                class="btn btn-outline-secondary"
+            >
+                <i
+                    class="bi bi-clock-history me-1"
+                    aria-hidden="true"
+                ></i>
+
+                Historique
+            </a>
+
+
+            <a
+                href="{% url 'predictions:batch' %}"
+                class="btn btn-outline-primary"
+            >
+                <i
+                    class="bi bi-files me-1"
+                    aria-hidden="true"
+                ></i>
+
+                Import CSV
+            </a>
+
+
+            <a
+                href="{% url 'predictions:predict' %}"
+                class="btn btn-primary"
+            >
+                <i
+                    class="bi bi-plus-lg me-1"
+                    aria-hidden="true"
+                ></i>
+
+                Nouvelle prédiction
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- FILTRES -->
+    <!-- ================================================== -->
+
+    {% include "dashboard/partials/filters.html" %}
+
+
+    <!-- ================================================== -->
+    <!-- KPI -->
+    <!-- ================================================== -->
+
+    {% include "dashboard/partials/kpis.html" %}
+
+
+    <!-- ================================================== -->
+    <!-- ANALYSE VISUELLE -->
+    <!-- ================================================== -->
+
+    {% if total_predictions %}
+
+        <section
+            class="mb-5"
+            aria-labelledby="dashboard-analysis-title"
+        >
+
+            <div class="mb-3">
+
+                <p
+                    class="
+                        text-primary
+                        fw-semibold
+                        small
+                        mb-1
+                    "
+                >
+                    ANALYSE VISUELLE
+                </p>
+
+                <h2
+                    id="dashboard-analysis-title"
+                    class="h4 fw-bold mb-1"
+                >
+                    Comprendre vos prédictions
+                </h2>
+
+                <p class="text-secondary small mb-0">
+                    Visualisation interactive des données
+                    issues de vos analyses.
+                </p>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- RISQUE + DÉCISION + ACTIVITÉ -->
+            <!-- ========================================== -->
+
+            <div class="row g-4 mb-4">
+
+                <!-- ====================================== -->
+                <!-- DISTRIBUTION DU RISQUE -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4">
+
+                            <h3 class="h5 fw-semibold mb-1">
+                                Distribution du risque
+                            </h3>
+
+                            <p class="text-secondary small mb-4">
+                                Répartition par niveau de risque.
+                            </p>
+
+
+                            <div
+                                class="position-relative mx-auto"
+                                style="
+                                    height: 290px;
+                                    max-width: 360px;
+                                "
+                            >
+
+                                <div
+                                    id="riskChart"
+                                    class="
+                                        w-100
+                                        dashboard-plot
+                                    "
+                                    style="
+                                        width: 100%;
+                                        height: 290px;
+                                        min-height: 290px;
+                                    "
+                                    role="img"
+                                    aria-label="
+                                        Distribution des niveaux
+                                        de risque
+                                    "
+                                    aria-describedby="riskChartDescription"
+                                ></div>
+
+                            </div>
+
+
+                            <div
+                                class="
+                                    d-flex
+                                    justify-content-center
+                                    flex-wrap
+                                    gap-3
+                                    mt-4
+                                "
+                                aria-label="
+                                    Résumé des niveaux de risque
+                                "
+                            >
+
+                                <span class="small">
+
+                                    <i
+                                        class="
+                                            bi
+                                            bi-circle-fill
+                                            text-success
+                                            me-1
+                                        "
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    {{ low_risk_count }}
+                                    faible{{ low_risk_count|pluralize:"s" }}
+
+                                </span>
+
+
+                                <span class="small">
+
+                                    <i
+                                        class="
+                                            bi
+                                            bi-circle-fill
+                                            text-warning
+                                            me-1
+                                        "
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    {{ medium_risk_count }}
+                                    modéré{{ medium_risk_count|pluralize:"s" }}
+
+                                </span>
+
+
+                                <span class="small">
+
+                                    <i
+                                        class="
+                                            bi
+                                            bi-circle-fill
+                                            text-danger
+                                            me-1
+                                        "
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    {{ high_risk_count }}
+                                    élevé{{ high_risk_count|pluralize:"s" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================== -->
+                <!-- DÉCISION DU MODÈLE -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4">
+
+                            <h3 class="h5 fw-semibold mb-1">
+                                Résultat des prédictions
+                            </h3>
+
+                            <p class="text-secondary small mb-4">
+                                Répartition entre départ probable
+                                et absence de départ probable.
+                            </p>
+
+
+                            <div
+                                class="position-relative mx-auto"
+                                style="
+                                    height: 290px;
+                                    max-width: 360px;
+                                "
+                            >
+
+                                <div
+                                    id="predictionDecisionChart"
+                                    class="
+                                        w-100
+                                        dashboard-plot
+                                    "
+                                    style="
+                                        width: 100%;
+                                        height: 290px;
+                                        min-height: 290px;
+                                    "
+                                    role="img"
+                                    aria-label="
+                                        Répartition entre les départs
+                                        probables et les clients classés
+                                        sans départ probable
+                                    "
+                                    aria-describedby="predictionDecisionChartDescription"
+                                ></div>
+
+                            </div>
+
+
+                            <div
+                                class="
+                                    d-flex
+                                    justify-content-center
+                                    flex-wrap
+                                    gap-3
+                                    mt-4
+                                "
+                                aria-label="
+                                    Résumé de la décision du modèle
+                                "
+                            >
+
+                                <span class="small">
+
+                                    <i
+                                        class="
+                                            bi
+                                            bi-circle-fill
+                                            text-danger
+                                            me-1
+                                        "
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    {{ churn_count }}
+                                    départ{{ churn_count|pluralize:"s" }}
+                                    probable{{ churn_count|pluralize:"s" }}
+
+                                </span>
+
+
+                                <span class="small">
+
+                                    <i
+                                        class="
+                                            bi
+                                            bi-circle-fill
+                                            text-success
+                                            me-1
+                                        "
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    {{ no_churn_count }}
+                                    sans départ probable
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================== -->
+                <!-- ÉVOLUTION -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-6">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4">
+
+                            <h3 class="h5 fw-semibold mb-1">
+                                Évolution des prédictions
+                            </h3>
+
+                            <p class="text-secondary small mb-4">
+                                Prédictions et départs probables sur
+                                {{ selected_period_label|lower }}.
+                            </p>
+
+
+                            <div
+                                class="position-relative"
+                                style="
+                                    min-height: 330px;
+                                "
+                            >
+
+                                <div
+                                    id="activityChart"
+                                    class="
+                                        w-100
+                                        dashboard-plot
+                                    "
+                                    style="
+                                        width: 100%;
+                                        height: 330px;
+                                        min-height: 330px;
+                                    "
+                                    role="img"
+                                    aria-label="
+                                        Évolution temporelle des
+                                        prédictions et départs probables
+                                    "
+                                    aria-describedby="activityChartDescription"
+                                ></div>
+
+                            </div>
+
+
+                            <!-- ========================== -->
+                            <!-- TABLEAU ACCESSIBLE -->
+                            <!-- ========================== -->
+
+                            <details
+                                class="
+                                    dashboard-data-summary
+                                    border-top
+                                    mt-3
+                                    pt-3
+                                "
+                            >
+
+                                <summary
+                                    class="
+                                        small
+                                        fw-semibold
+                                        text-primary
+                                    "
+                                >
+                                    Voir les données du graphique
+                                </summary>
+
+
+                                <div class="table-responsive mt-3">
+
+                                    <table
+                                        class="
+                                            table
+                                            table-sm
+                                            table-hover
+                                            align-middle
+                                            mb-0
+                                        "
+                                    >
+
+                                        <caption class="visually-hidden">
+                                            Données quotidiennes utilisées
+                                            pour le graphique d'évolution
+                                            des prédictions.
+                                        </caption>
+
+
+                                        <thead class="table-light">
+
+                                            <tr>
+
+                                                <th scope="col">
+                                                    Date
+                                                </th>
+
+                                                <th
+                                                    scope="col"
+                                                    class="text-end"
+                                                >
+                                                    Prédictions
+                                                </th>
+
+                                                <th
+                                                    scope="col"
+                                                    class="text-end"
+                                                >
+                                                    Départs probables
+                                                </th>
+
+                                            </tr>
+
+                                        </thead>
+
+
+                                        <tbody>
+
+                                            {% for item in activity_series %}
+
+                                                <tr>
+
+                                                    <td>
+                                                        {{ item.date|date:"d/m/Y" }}
+                                                    </td>
+
+                                                    <td class="text-end">
+                                                        {{ item.total }}
+                                                    </td>
+
+                                                    <td class="text-end">
+                                                        {{ item.churn }}
+                                                    </td>
+
+                                                </tr>
+
+                                            {% empty %}
+
+                                                <tr>
+
+                                                    <td
+                                                        colspan="3"
+                                                        class="
+                                                            text-center
+                                                            text-secondary
+                                                        "
+                                                    >
+                                                        Aucune donnée disponible.
+                                                    </td>
+
+                                                </tr>
+
+                                            {% endfor %}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </details>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- ORIGINE + ANALYSE RISQUE -->
+            <!-- ========================================== -->
+
+            <div class="row g-4 mb-4">
+
+                <!-- ====================================== -->
+                <!-- ORIGINE -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-4">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4">
+
+                            <h3 class="h5 fw-semibold mb-1">
+                                Origine des prédictions
+                            </h3>
+
+                            <p class="text-secondary small mb-4">
+                                Comparaison entre analyses
+                                manuelles et imports CSV.
+                            </p>
+
+
+                            <div
+                                class="position-relative mx-auto"
+                                style="
+                                    height: 250px;
+                                    max-width: 330px;
+                                "
+                            >
+
+                                <div
+                                    id="predictionSourceChart"
+                                    class="
+                                        w-100
+                                        dashboard-plot
+                                    "
+                                    style="
+                                        width: 100%;
+                                        height: 250px;
+                                        min-height: 250px;
+                                    "
+                                    role="img"
+                                    aria-label="
+                                        Répartition entre prédictions
+                                        manuelles et imports CSV
+                                    "
+                                    aria-describedby="predictionSourceChartDescription"
+                                ></div>
+
+                            </div>
+
+
+                            <div class="row g-3 mt-3">
+
+                                <div class="col-6 text-center">
+
+                                    <div class="h4 fw-bold mb-0">
+                                        {{ individual_prediction_count }}
+                                    </div>
+
+                                    <small class="text-secondary">
+                                        Manuel
+                                        ·
+                                        {{ individual_prediction_percent }}%
+                                    </small>
+
+                                </div>
+
+
+                                <div class="col-6 text-center">
+
+                                    <div class="h4 fw-bold mb-0">
+                                        {{ batch_prediction_count }}
+                                    </div>
+
+                                    <small class="text-secondary">
+                                        CSV
+                                        ·
+                                        {{ batch_prediction_percent }}%
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================== -->
+                <!-- ANALYSE DES RISQUES -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-8">
+
+                    {% include "dashboard/partials/risk_analysis.html" %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- MANUEL VS CSV -->
+            <!-- ========================================== -->
+
+            {% include "dashboard/partials/source_analysis.html" %}
+
+
+            <!-- ========================================== -->
+            <!-- PRÉDICTIONS RÉCENTES -->
+            <!-- ========================================== -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div
+                    class="
+                        card-header
+                        bg-white
+                        border-0
+                        p-4
+                    "
+                >
+
+                    <div
+                        class="
+                            d-flex
+                            flex-column
+                            flex-sm-row
+                            justify-content-between
+                            align-items-sm-center
+                            gap-3
+                        "
+                    >
+
+                        <div>
+
+                            <h2 class="h5 fw-semibold mb-1">
+                                Prédictions récentes
+                            </h2>
+
+                            <p class="text-secondary small mb-0">
+                                Les cinq analyses les plus récentes
+                                correspondant aux filtres actifs.
+                            </p>
+
+                        </div>
+
+
+                        <a
+                            href="{% url 'predictions:history' %}"
+                            class="
+                                btn
+                                btn-sm
+                                btn-outline-primary
+                                align-self-start
+                                align-self-sm-center
+                            "
+                        >
+                            Voir tout
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table
+                        class="
+                            table
+                            table-hover
+                            align-middle
+                            mb-0
+                        "
+                    >
+
+                        <caption class="visually-hidden">
+                            Cinq prédictions récentes correspondant
+                            aux filtres actuellement appliqués.
+                        </caption>
+
+
+                        <thead class="table-light">
+
+                            <tr>
+
+                                <th
+                                    scope="col"
+                                    class="ps-4"
+                                >
+                                    Date
+                                </th>
+
+                                <th scope="col">
+                                    Origine
+                                </th>
+
+                                <th scope="col">
+                                    Décision
+                                </th>
+
+                                <th scope="col">
+                                    Probabilité
+                                </th>
+
+                                <th scope="col">
+                                    Risque
+                                </th>
+
+                                <th
+                                    scope="col"
+                                    class="text-end pe-4"
+                                >
+                                    Action
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for prediction in recent_predictions %}
+
+                                <tr>
+
+                                    <td class="ps-4">
+
+                                        <div class="fw-medium">
+                                            {{ prediction.created_at|date:"d/m/Y" }}
+                                        </div>
+
+                                        <small class="text-secondary">
+                                            {{ prediction.created_at|date:"H:i" }}
+                                        </small>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if prediction.batch %}
+
+                                            <span class="badge text-bg-primary">
+                                                CSV
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge text-bg-secondary">
+                                                Manuel
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span
+                                            class="
+                                                badge
+                                                {{ prediction.prediction_badge_class }}
+                                            "
+                                        >
+                                            {{ prediction.prediction_display_fr }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <strong>
+                                            {{ prediction.probability_percent }}%
+                                        </strong>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span
+                                            class="
+                                                badge
+                                                {{ prediction.risk_badge_class }}
+                                            "
+                                        >
+                                            {{ prediction.get_risk_level_display }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <td class="text-end pe-4">
+
+                                        <a
+                                            href="{% url 'predictions:detail' prediction.pk %}"
+                                            class="
+                                                btn
+                                                btn-sm
+                                                btn-outline-primary
+                                            "
+                                        >
+                                            <i
+                                                class="bi bi-eye me-1"
+                                                aria-hidden="true"
+                                            ></i>
+
+                                            Voir
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+
+                                    <td
+                                        colspan="6"
+                                        class="
+                                            text-center
+                                            text-secondary
+                                            py-4
+                                        "
+                                    >
+                                        Aucune prédiction ne correspond
+                                        aux filtres sélectionnés.
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    {% else %}
+
+        <!-- ============================================== -->
+        <!-- ÉTAT VIDE -->
+        <!-- ============================================== -->
+
+        <div class="card border-0 shadow-sm mb-5">
+
+            <div class="card-body text-center py-5">
+
+                <div
+                    class="
+                        rounded-circle
+                        bg-primary-subtle
+                        text-primary
+                        d-inline-flex
+                        align-items-center
+                        justify-content-center
+                        mb-3
+                    "
+                    style="
+                        width: 80px;
+                        height: 80px;
+                    "
+                >
+                    <i
+                        class="
+                            bi
+                            bi-graph-up-arrow
+                            fs-2
+                        "
+                        aria-hidden="true"
+                    ></i>
+                </div>
+
+
+                <h2 class="h5 fw-semibold">
+                    Aucune donnée à visualiser
+                </h2>
+
+
+                {% if filters_active %}
+
+                    <p
+                        class="
+                            text-secondary
+                            mb-4
+                            mx-auto
+                        "
+                        style="max-width: 620px;"
+                    >
+                        Aucune prédiction ne correspond
+                        aux filtres sélectionnés.
+                        Essayez de modifier ou de
+                        réinitialiser les filtres.
+                    </p>
+
+
+                    <a
+                        href="{% url 'dashboard:dashboard' %}"
+                        class="btn btn-outline-primary"
+                    >
+                        <i
+                            class="
+                                bi
+                                bi-arrow-counterclockwise
+                                me-1
+                            "
+                            aria-hidden="true"
+                        ></i>
+
+                        Réinitialiser les filtres
+                    </a>
+
+                {% else %}
+
+                    <p
+                        class="
+                            text-secondary
+                            mb-4
+                            mx-auto
+                        "
+                        style="max-width: 620px;"
+                    >
+                        Effectuez votre première analyse
+                        pour afficher vos indicateurs
+                        et graphiques.
+                    </p>
+
+
+                    <div
+                        class="
+                            d-flex
+                            justify-content-center
+                            flex-wrap
+                            gap-2
+                        "
+                    >
+
+                        <a
+                            href="{% url 'predictions:predict' %}"
+                            class="btn btn-primary"
+                        >
+                            <i
+                                class="bi bi-plus-lg me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Nouvelle prédiction
+                        </a>
+
+
+                        <a
+                            href="{% url 'predictions:batch' %}"
+                            class="btn btn-outline-primary"
+                        >
+                            <i
+                                class="bi bi-upload me-1"
+                                aria-hidden="true"
+                            ></i>
+
+                            Import CSV
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- BATCH -->
+    <!-- ================================================== -->
+
+    <section
+        aria-labelledby="dashboard-batch-title"
+    >
+
+        <div
+            class="
+                d-flex
+                flex-column
+                flex-sm-row
+                justify-content-between
+                align-items-sm-end
+                gap-3
+                mb-3
+            "
+        >
+
+            <div>
+
+                <p class="text-primary fw-semibold small mb-1">
+                    IMPORTS CSV
+                </p>
+
+                <h2
+                    id="dashboard-batch-title"
+                    class="h4 fw-bold mb-1"
+                >
+                    Activité Batch
+                </h2>
+
+                <p class="text-secondary small mb-0">
+                    Suivi des analyses réalisées
+                    à partir de fichiers CSV.
+                </p>
+
+            </div>
+
+
+            <a
+                href="{% url 'predictions:batch' %}"
+                class="
+                    btn
+                    btn-sm
+                    btn-outline-primary
+                    align-self-start
+                    align-self-sm-end
+                "
+            >
+                <i
+                    class="bi bi-upload me-1"
+                    aria-hidden="true"
+                ></i>
+
+                Nouvel import
+            </a>
+
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- KPI BATCH -->
+        <!-- ============================================== -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <p class="text-secondary small mb-2">
+                            Imports CSV
+                        </p>
+
+                        <div class="h2 fw-bold mb-0">
+                            {{ total_batches }}
+                        </div>
+
+                        <small class="text-secondary">
+                            {{ completed_batches }}
+                            terminé{{ completed_batches|pluralize:"s" }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <p class="text-secondary small mb-2">
+                            Clients importés
+                        </p>
+
+                        <div class="h2 fw-bold mb-0">
+                            {{ total_batch_rows }}
+                        </div>
+
+                        <small class="text-secondary">
+                            Lignes CSV reçues
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <p class="text-secondary small mb-2">
+                            Clients analysés
+                        </p>
+
+                        <div
+                            class="
+                                h2
+                                fw-bold
+                                text-success
+                                mb-0
+                            "
+                        >
+                            {{ successful_batch_rows }}
+                        </div>
+
+                        <small class="text-secondary">
+                            {{ batch_success_rate }}%
+                            de réussite
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <p class="text-secondary small mb-2">
+                            Lignes en erreur
+                        </p>
+
+                        <div
+                            class="
+                                h2
+                                fw-bold
+                                text-danger
+                                mb-0
+                            "
+                        >
+                            {{ failed_batch_rows }}
+                        </div>
+
+                        <small class="text-secondary">
+                            {{ failed_batches }}
+                            lot{{ failed_batches|pluralize:"s" }}
+                            en échec
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if total_batches %}
+
+            <!-- ========================================== -->
+            <!-- ANALYSE AVANCÉE BATCH -->
+            <!-- ========================================== -->
+
+            {% include "dashboard/partials/batch_analysis.html" %}
+
+
+            <div class="row g-4 mb-4">
+
+                <!-- ====================================== -->
+                <!-- STATUT DES IMPORTS -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-4">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4">
+
+                            <h3 class="h5 fw-semibold mb-1">
+                                État des imports
+                            </h3>
+
+                            <p class="text-secondary small mb-4">
+                                Répartition de vos lots CSV
+                                selon leur statut.
+                            </p>
+
+
+                            <div
+                                class="position-relative mx-auto"
+                                style="
+                                    height: 280px;
+                                    max-width: 340px;
+                                "
+                            >
+
+                                <div
+                                    id="batchStatusChart"
+                                    class="
+                                        w-100
+                                        dashboard-plot
+                                    "
+                                    style="
+                                        width: 100%;
+                                        height: 280px;
+                                        min-height: 280px;
+                                    "
+                                    role="img"
+                                    aria-label="
+                                        Répartition des imports CSV
+                                        selon leur statut
+                                    "
+                                    aria-describedby="batchStatusChartDescription"
+                                ></div>
+
+                            </div>
+
+
+                            <div class="text-center mt-3">
+
+                                <span class="small text-secondary">
+                                    Taux global de traitement :
+                                </span>
+
+                                <strong>
+                                    {{ batch_success_rate }}%
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================== -->
+                <!-- IMPORTS RÉCENTS -->
+                <!-- ====================================== -->
+
+                <div class="col-lg-8">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div
+                            class="
+                                card-header
+                                bg-white
+                                border-0
+                                p-4
+                            "
+                        >
+
+                            <div
+                                class="
+                                    d-flex
+                                    flex-column
+                                    flex-sm-row
+                                    justify-content-between
+                                    align-items-sm-center
+                                    gap-3
+                                "
+                            >
+
+                                <div>
+
+                                    <h3 class="h5 fw-semibold mb-1">
+                                        Derniers imports CSV
+                                    </h3>
+
+                                    <p class="text-secondary small mb-0">
+                                        Les cinq derniers lots
+                                        de la période sélectionnée.
+                                    </p>
+
+                                </div>
+
+
+                                <a
+                                    href="{% url 'predictions:batch_history' %}"
+                                    class="
+                                        btn
+                                        btn-sm
+                                        btn-outline-primary
+                                        align-self-start
+                                        align-self-sm-center
+                                    "
+                                >
+                                    Voir tout
+                                </a>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="table-responsive">
+
+                            <table
+                                class="
+                                    table
+                                    table-hover
+                                    align-middle
+                                    mb-0
+                                "
+                            >
+
+                                <caption class="visually-hidden">
+                                    Cinq imports CSV récents correspondant
+                                    à la période sélectionnée.
+                                </caption>
+
+
+                                <thead class="table-light">
+
+                                    <tr>
+
+                                        <th
+                                            scope="col"
+                                            class="ps-4"
+                                        >
+                                            Fichier
+                                        </th>
+
+                                        <th scope="col">
+                                            Statut
+                                        </th>
+
+                                        <th scope="col">
+                                            Clients
+                                        </th>
+
+                                        <th scope="col">
+                                            Churn
+                                        </th>
+
+                                        <th
+                                            scope="col"
+                                            class="text-end pe-4"
+                                        >
+                                            Action
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody>
+
+                                    {% for batch in recent_batches %}
+
+                                        <tr>
+
+                                            <td class="ps-4">
+
+                                                <div class="fw-semibold">
+                                                    {{ batch.original_filename }}
+                                                </div>
+
+                                                <small class="text-secondary">
+                                                    {{ batch.created_at|date:"d/m/Y H:i" }}
+                                                </small>
+
+                                            </td>
+
+
+                                            <td>
+
+                                                <span
+                                                    class="
+                                                        badge
+                                                        {{ batch.status_badge_class }}
+                                                    "
+                                                >
+                                                    {{ batch.get_status_display }}
+                                                </span>
+
+                                            </td>
+
+
+                                            <td>
+
+                                                <strong>
+                                                    {{ batch.successful_rows }}
+                                                </strong>
+
+                                                <span class="text-secondary">
+                                                    /
+                                                    {{ batch.total_rows }}
+                                                </span>
+
+                                            </td>
+
+
+                                            <td>
+
+                                                <span
+                                                    class="
+                                                        text-danger
+                                                        fw-semibold
+                                                    "
+                                                >
+                                                    {{ batch.churn_rate }}%
+                                                </span>
+
+                                            </td>
+
+
+                                            <td class="text-end pe-4">
+
+                                                <a
+                                                    href="{% url 'predictions:batch_detail' batch.pk %}"
+                                                    class="
+                                                        btn
+                                                        btn-sm
+                                                        btn-outline-primary
+                                                    "
+                                                >
+                                                    <i
+                                                        class="bi bi-eye me-1"
+                                                        aria-hidden="true"
+                                                    ></i>
+
+                                                    Voir
+                                                </a>
+
+                                            </td>
+
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+
+                                            <td
+                                                colspan="5"
+                                                class="
+                                                    text-center
+                                                    text-secondary
+                                                    py-4
+                                                "
+                                            >
+                                                Aucun import disponible
+                                                sur cette période.
+                                            </td>
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        {% else %}
+
+            <!-- ========================================== -->
+            <!-- AUCUN BATCH -->
+            <!-- ========================================== -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-body text-center py-5">
+
+                    <div
+                        class="
+                            rounded-circle
+                            bg-body-tertiary
+                            text-secondary
+                            d-inline-flex
+                            align-items-center
+                            justify-content-center
+                            mb-3
+                        "
+                        style="
+                            width: 72px;
+                            height: 72px;
+                        "
+                    >
+                        <i
+                            class="
+                                bi
+                                bi-file-earmark-spreadsheet
+                                fs-2
+                            "
+                            aria-hidden="true"
+                        ></i>
+                    </div>
+
+
+                    <h2 class="h5 fw-semibold">
+                        Aucun import CSV
+                    </h2>
+
+
+                    <p
+                        class="
+                            text-secondary
+                            mb-4
+                            mx-auto
+                        "
+                        style="max-width: 620px;"
+                    >
+                        Aucun import CSV n'est disponible
+                        pour la période sélectionnée.
+                    </p>
+
+
+                    <a
+                        href="{% url 'predictions:batch' %}"
+                        class="btn btn-outline-primary"
+                    >
+                        <i
+                            class="bi bi-upload me-1"
+                            aria-hidden="true"
+                        ></i>
+
+                        Importer un fichier CSV
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ================================================== -->
+    <!-- DESCRIPTIONS ACCESSIBLES DES GRAPHIQUES -->
+    <!-- ================================================== -->
+
+    <div class="visually-hidden">
+
+        <p id="riskChartDescription">
+            Le graphique contient
+            {{ low_risk_count }}
+            prédiction{{ low_risk_count|pluralize:"s" }}
+            à risque faible,
+            {{ medium_risk_count }}
+            à risque modéré
+            et
+            {{ high_risk_count }}
+            à risque élevé.
+        </p>
+
+
+        <p id="predictionDecisionChartDescription">
+            Sur
+            {{ total_predictions }}
+            prédiction{{ total_predictions|pluralize:"s" }},
+            {{ churn_count }}
+            sont classées comme départ probable
+            et
+            {{ no_churn_count }}
+            comme absence de départ probable.
+        </p>
+
+
+        <p id="activityChartDescription">
+            Ce graphique présente l'évolution quotidienne
+            des prédictions et des départs probables sur
+            {{ selected_period_label|lower }}.
+            Les valeurs détaillées sont accessibles
+            dans le tableau situé sous le graphique.
+        </p>
+
+
+        <p id="predictionSourceChartDescription">
+            {{ individual_prediction_count }}
+            prédiction{{ individual_prediction_count|pluralize:"s" }}
+            proviennent du formulaire manuel
+            et
+            {{ batch_prediction_count }}
+            des imports CSV.
+        </p>
+
+
+        <p id="batchStatusChartDescription">
+            Les imports comprennent
+            {{ completed_batches }}
+            lot{{ completed_batches|pluralize:"s" }}
+            terminé{{ completed_batches|pluralize:"s" }},
+            {{ failed_batches }}
+            en échec,
+            {{ pending_batches }}
+            en attente
+            et
+            {{ processing_batches_only }}
+            en cours de traitement.
+        </p>
+
+
+        <p id="batchRiskChartDescription">
+            Parmi les prédictions issues des imports CSV,
+            {{ batch_prediction_analysis.low_risk_count }}
+            présentent un risque faible,
+            {{ batch_prediction_analysis.medium_risk_count }}
+            un risque modéré
+            et
+            {{ batch_prediction_analysis.high_risk_count }}
+            un risque élevé.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ====================================================== -->
+<!-- DONNÉES JSON -->
+<!-- ====================================================== -->
+
+{{ risk_chart|json_script:"risk-chart-data" }}
+
+{{ prediction_decision_chart|json_script:"prediction-decision-chart-data" }}
+
+{{ activity_chart|json_script:"activity-chart-data" }}
+
+{{ prediction_source_chart|json_script:"prediction-source-chart-data" }}
+
+{{ batch_status_chart|json_script:"batch-status-chart-data" }}
+
+{{ batch_risk_chart|json_script:"batch-risk-chart-data" }}
+
+
+<!-- ====================================================== -->
+<!-- PLOTLY -->
+<!-- ====================================================== -->
+
+<script
+    src="https://cdn.plot.ly/plotly-4.1.1.min.js"
+    charset="utf-8"
+></script>
+
+
+<!-- ====================================================== -->
+<!-- DASHBOARD JS -->
+<!-- ====================================================== -->
+
+<script
+    src="{% static 'js/dashboard.js' %}?v=11.10.0"
+></script>
+
+{% endblock %}
