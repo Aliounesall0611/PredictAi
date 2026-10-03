@@ -370,7 +370,8 @@ DATABASES = {
         ),
 
         "PASSWORD": config(
-            "POSTGRES_PASSWORD"
+            "POSTGRES_PASSWORD",
+            default="",
         ),
 
         "HOST": config(

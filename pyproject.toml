@@ -22,12 +22,36 @@ ignore = []
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
+
 python_files = [
     "tests.py",
     "test_*.py",
     "*_tests.py",
 ]
+
 testpaths = [
     "tests",
     "apps",
 ]
+
+
+# ============================================================
+# VERCEL
+# ============================================================
+#
+# Vercel exécute cette commande après
+# l'installation des dépendances.
+#
+# Les migrations sont appliquées seulement
+# lorsque DATABASE_URL existe.
+# ============================================================
+
+
+[tool.vercel.scripts]
+
+build = '''
+if [ -n "$DATABASE_URL" ]; then
+    python manage.py migrate --noinput
+fi
+python manage.py collectstatic --noinput
+'''

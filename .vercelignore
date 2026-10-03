@@ -1,0 +1,71 @@
+# ============================================================
+# TESTS / DEVELOPMENT
+# ============================================================
+
+tests/
+htmlcov/
+.coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+notebooks/
+jupyter/
+
+
+# ============================================================
+# VIRTUAL ENV
+# ============================================================
+
+.venv/
+venv/
+
+
+# ============================================================
+# DOCKER
+# ============================================================
+
+docker/
+monitoring/
+deploy/
+
+Dockerfile
+compose.yml
+compose.prod.yml
+compose.deploy.yml
+compose.observability.yml
+
+
+# ============================================================
+# CI
+# ============================================================
+
+.github/
+
+
+# ============================================================
+# LOCAL DATA
+# ============================================================
+
+media/
+backups/
+mlruns/
+mlartifacts/
+
+
+# ============================================================
+# MODELS NON UTILISÉS PAR LE RUNTIME VERCEL
+# ============================================================
+
+artifacts/models/lightgbm_tuned.joblib
+artifacts/models/logistic_tuned.joblib
+artifacts/models/random_forest_tuned.joblib
+artifacts/models/xgboost_tuned.joblib
+
+
+# IMPORTANT :
+#
+# NE PAS exclure :
+#
+# artifacts/models/predictai_churn_v1.joblib
+# artifacts/models/predictai_churn_v1_metadata.json

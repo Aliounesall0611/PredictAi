@@ -91,3 +91,9 @@ mlartifacts/
 
 celerybeat-schedule
 celerybeat-schedule.*
+
+.env.production.local
+
+.vercel/
+.env.vercel.local
+.env.vercel.production
