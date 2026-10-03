@@ -462,13 +462,35 @@ PROMETHEUS_EXPORT_MIGRATIONS = False
 # ============================================================
 
 
-LOG_LEVEL = (
+# ============================================================
+# LOGGING VERCEL
+# ============================================================
+
+
+_ALLOWED_LOG_LEVELS = {
+    "DEBUG",
+    "INFO",
+    "WARNING",
+    "ERROR",
+    "CRITICAL",
+}
+
+
+_raw_vercel_log_level = (
     os.getenv(
         "LOG_LEVEL",
         "INFO",
     )
     .strip()
     .upper()
+)
+
+
+LOG_LEVEL = (
+    _raw_vercel_log_level
+    if _raw_vercel_log_level
+    in _ALLOWED_LOG_LEVELS
+    else "INFO"
 )
 
 
@@ -479,16 +501,20 @@ LOGGING[
 ] = LOG_LEVEL
 
 
-if (
-    "apps"
-    in LOGGING[
-        "loggers"
-    ]
+for logger_name in (
+    "apps",
+    "celery",
 ):
-    LOGGING[
-        "loggers"
-    ][
-        "apps"
-    ][
-        "level"
-    ] = LOG_LEVEL
+    if (
+        logger_name
+        in LOGGING[
+            "loggers"
+        ]
+    ):
+        LOGGING[
+            "loggers"
+        ][
+            logger_name
+        ][
+            "level"
+        ] = LOG_LEVEL

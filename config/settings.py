@@ -1,3 +1,5 @@
+import os
+import tempfile
 from pathlib import Path
 
 from celery.schedules import crontab
@@ -8,11 +10,149 @@ from decouple import Csv, config
 # BASE
 # ============================================================
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = config(
-    "SECRET_KEY"
+BASE_DIR = (
+    Path(__file__)
+    .resolve()
+    .parent
+    .parent
 )
+
+
+# ============================================================
+# OUTILS ENVIRONNEMENT
+# ============================================================
+
+
+_SECRET_PLACEHOLDERS = {
+    "[SENSITIVE]",
+    "[REDACTED]",
+}
+
+
+def clean_env_value(
+    value,
+):
+    if value is None:
+        return ""
+
+    value = str(
+        value
+    ).strip()
+
+    if (
+        value
+        in _SECRET_PLACEHOLDERS
+    ):
+        return ""
+
+    return value
+
+
+def first_config(
+    *names,
+    default="",
+):
+    """
+    Retourne la première variable définie
+    et exploitable.
+
+    Permet notamment de supporter :
+
+    - DATABASE_URL
+    - POSTGRES_URL
+    - DATABASE_URL_UNPOOLED
+    - POSTGRES_URL_NON_POOLING
+
+    sans accepter les placeholders
+    [SENSITIVE] / [REDACTED].
+    """
+
+    for name in names:
+
+        value = clean_env_value(
+            config(
+                name,
+                default="",
+            )
+        )
+
+        if value:
+            return value
+
+    return default
+
+
+# ============================================================
+# VERCEL
+# ============================================================
+
+
+IS_VERCEL = (
+    os.environ.get(
+        "VERCEL",
+        "",
+    )
+    == "1"
+    or bool(
+        os.environ.get(
+            "VERCEL_ENV"
+        )
+    )
+)
+
+
+VERCEL_ENV = (
+    os.environ.get(
+        "VERCEL_ENV",
+        "",
+    )
+    .strip()
+    .lower()
+)
+
+
+VERCEL_URL = (
+    os.environ.get(
+        "VERCEL_URL",
+        "",
+    )
+    .strip()
+)
+
+
+VERCEL_PROJECT_PRODUCTION_URL = (
+    os.environ.get(
+        "VERCEL_PROJECT_PRODUCTION_URL",
+        "",
+    )
+    .strip()
+)
+
+
+# ============================================================
+# SÉCURITÉ DE BASE
+# ============================================================
+
+
+SECRET_KEY = clean_env_value(
+    config(
+        "SECRET_KEY",
+        default="",
+    )
+)
+
+
+if not SECRET_KEY:
+    raise RuntimeError(
+        (
+            "SECRET_KEY n'est pas configurée. "
+            "Ajoute-la dans .env en local ou "
+            "dans les Environment Variables "
+            "Vercel."
+        )
+    )
+
 
 DEBUG = config(
     "DEBUG",
@@ -20,34 +160,87 @@ DEBUG = config(
     cast=bool,
 )
 
-ALLOWED_HOSTS = config(
-    "ALLOWED_HOSTS",
-    default="127.0.0.1,localhost",
-    cast=Csv(),
-)
-
 
 # ============================================================
-# ENVIRONNEMENT
+# ENVIRONNEMENT PREDICTAI
 # ============================================================
+
 
 PREDICTAI_ENV = (
     config(
         "PREDICTAI_ENV",
-        default="development",
+        default=(
+            "production"
+            if IS_VERCEL
+            else "development"
+        ),
     )
     .strip()
     .lower()
 )
 
+
 IS_PRODUCTION = (
-    PREDICTAI_ENV == "production"
+    PREDICTAI_ENV
+    == "production"
 )
+
+
+# ============================================================
+# ALLOWED HOSTS
+# ============================================================
+
+
+ALLOWED_HOSTS = list(
+    config(
+        "ALLOWED_HOSTS",
+        default=(
+            "127.0.0.1,"
+            "localhost"
+        ),
+        cast=Csv(),
+    )
+)
+
+
+def append_allowed_host(
+    host,
+):
+    host = clean_env_value(
+        host
+    )
+
+    if (
+        host
+        and host
+        not in ALLOWED_HOSTS
+    ):
+        ALLOWED_HOSTS.append(
+            host
+        )
+
+
+if IS_VERCEL:
+
+    append_allowed_host(
+        VERCEL_URL
+    )
+
+    append_allowed_host(
+        VERCEL_PROJECT_PRODUCTION_URL
+    )
+
+    # Django accepte une valeur commençant
+    # par "." pour autoriser les sous-domaines.
+    append_allowed_host(
+        ".vercel.app"
+    )
 
 
 # ============================================================
 # SÉCURITÉ HTTP
 # ============================================================
+
 
 SECURE_SSL_REDIRECT = config(
     "SECURE_SSL_REDIRECT",
@@ -55,11 +248,13 @@ SECURE_SSL_REDIRECT = config(
     cast=bool,
 )
 
+
 SESSION_COOKIE_SECURE = config(
     "SESSION_COOKIE_SECURE",
     default=IS_PRODUCTION,
     cast=bool,
 )
+
 
 CSRF_COOKIE_SECURE = config(
     "CSRF_COOKIE_SECURE",
@@ -67,26 +262,42 @@ CSRF_COOKIE_SECURE = config(
     cast=bool,
 )
 
+
 SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = "Lax"
-CSRF_COOKIE_SAMESITE = "Lax"
+
+
+SESSION_COOKIE_SAMESITE = (
+    "Lax"
+)
+
+
+CSRF_COOKIE_SAMESITE = (
+    "Lax"
+)
+
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
+
 
 SECURE_REFERRER_POLICY = (
     "strict-origin-when-cross-origin"
 )
 
+
 SECURE_CROSS_ORIGIN_OPENER_POLICY = (
     "same-origin"
 )
 
-X_FRAME_OPTIONS = "DENY"
+
+X_FRAME_OPTIONS = (
+    "DENY"
+)
 
 
 # ============================================================
 # ENDPOINTS INTERNES
 # ============================================================
+
 
 SECURE_REDIRECT_EXEMPT = [
     r"^health/live/$",
@@ -99,6 +310,7 @@ SECURE_REDIRECT_EXEMPT = [
 # HSTS
 # ============================================================
 
+
 SECURE_HSTS_SECONDS = config(
     "SECURE_HSTS_SECONDS",
     default=(
@@ -109,11 +321,18 @@ SECURE_HSTS_SECONDS = config(
     cast=int,
 )
 
-SECURE_HSTS_INCLUDE_SUBDOMAINS = config(
-    "SECURE_HSTS_INCLUDE_SUBDOMAINS",
-    default=IS_PRODUCTION,
-    cast=bool,
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = (
+    config(
+        (
+            "SECURE_HSTS_"
+            "INCLUDE_SUBDOMAINS"
+        ),
+        default=False,
+        cast=bool,
+    )
 )
+
 
 SECURE_HSTS_PRELOAD = config(
     "SECURE_HSTS_PRELOAD",
@@ -125,6 +344,7 @@ SECURE_HSTS_PRELOAD = config(
 # ============================================================
 # CSRF
 # ============================================================
+
 
 CSRF_TRUSTED_ORIGINS = [
     origin
@@ -138,17 +358,58 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 
+def append_csrf_origin(
+    origin,
+):
+    if (
+        origin
+        and origin
+        not in CSRF_TRUSTED_ORIGINS
+    ):
+        CSRF_TRUSTED_ORIGINS.append(
+            origin
+        )
+
+
+if IS_VERCEL:
+
+    append_csrf_origin(
+        "https://*.vercel.app"
+    )
+
+    if VERCEL_URL:
+        append_csrf_origin(
+            f"https://{VERCEL_URL}"
+        )
+
+    if VERCEL_PROJECT_PRODUCTION_URL:
+        append_csrf_origin(
+            (
+                "https://"
+                f"{VERCEL_PROJECT_PRODUCTION_URL}"
+            )
+        )
+
+
 # ============================================================
 # REVERSE PROXY
 # ============================================================
 
-PREDICTAI_TRUST_PROXY_HEADERS = config(
-    "PREDICTAI_TRUST_PROXY_HEADERS",
-    default=False,
-    cast=bool,
+
+PREDICTAI_TRUST_PROXY_HEADERS = (
+    config(
+        (
+            "PREDICTAI_TRUST_"
+            "PROXY_HEADERS"
+        ),
+        default=IS_VERCEL,
+        cast=bool,
+    )
 )
 
+
 if PREDICTAI_TRUST_PROXY_HEADERS:
+
     SECURE_PROXY_SSL_HEADER = (
         "HTTP_X_FORWARDED_PROTO",
         "https",
@@ -158,6 +419,7 @@ if PREDICTAI_TRUST_PROXY_HEADERS:
 # ============================================================
 # APPLICATIONS
 # ============================================================
+
 
 DJANGO_APPS = [
     "django.contrib.admin",
@@ -172,11 +434,7 @@ DJANGO_APPS = [
 THIRD_PARTY_APPS = [
     "rest_framework",
     "rest_framework.authtoken",
-
-    # Monitoring
     "django_prometheus",
-
-    # Phase 20
     "drf_spectacular",
 ]
 
@@ -187,9 +445,15 @@ LOCAL_APPS = [
     "apps.predictions.apps.PredictionsConfig",
     "apps.dashboard.apps.DashboardConfig",
     "apps.ml_engine.apps.MlEngineConfig",
-    "apps.notifications.apps.NotificationsConfig",
+    (
+        "apps.notifications.apps."
+        "NotificationsConfig"
+    ),
     "apps.mlops.apps.MLOpsConfig",
-    "apps.monitoring.apps.MonitoringConfig",
+    (
+        "apps.monitoring.apps."
+        "MonitoringConfig"
+    ),
 ]
 
 
@@ -204,12 +468,16 @@ INSTALLED_APPS = (
 # USER
 # ============================================================
 
-AUTH_USER_MODEL = "accounts.User"
+
+AUTH_USER_MODEL = (
+    "accounts.User"
+)
 
 
 # ============================================================
 # MIDDLEWARE
 # ============================================================
+
 
 MIDDLEWARE = [
     (
@@ -295,15 +563,24 @@ MIDDLEWARE = [
 
 
 # ============================================================
-# URL
+# URL / WSGI
 # ============================================================
 
-ROOT_URLCONF = "config.urls"
+
+ROOT_URLCONF = (
+    "config.urls"
+)
+
+
+WSGI_APPLICATION = (
+    "config.wsgi.application"
+)
 
 
 # ============================================================
 # TEMPLATES
 # ============================================================
+
 
 TEMPLATES = [
     {
@@ -313,7 +590,8 @@ TEMPLATES = [
         ),
 
         "DIRS": [
-            BASE_DIR / "templates",
+            BASE_DIR
+            / "templates",
         ],
 
         "APP_DIRS": True,
@@ -339,70 +617,207 @@ TEMPLATES = [
 
 
 # ============================================================
-# WSGI
+# POSTGRESQL
+# ============================================================
+#
+# Ordre utilisé :
+#
+# 1. PREDICTAI_DATABASE_URL
+#    -> override manuel local
+#
+# 2. DATABASE_URL
+#    -> Vercel / Neon
+#
+# 3. POSTGRES_URL
+#
+# 4. DATABASE_URL_UNPOOLED
+#
+# 5. POSTGRES_URL_NON_POOLING
+#
+# 6. POSTGRES_* classiques
 # ============================================================
 
-WSGI_APPLICATION = (
-    "config.wsgi.application"
+
+DATABASE_CONNECTION_URL = (
+    first_config(
+        "PREDICTAI_DATABASE_URL",
+        "DATABASE_URL",
+        "POSTGRES_URL",
+        "DATABASE_URL_UNPOOLED",
+        "POSTGRES_URL_NON_POOLING",
+        default="",
+    )
 )
 
 
-# ============================================================
-# POSTGRESQL + PROMETHEUS
-# ============================================================
+POSTGRES_CONN_MAX_AGE = config(
+    "POSTGRES_CONN_MAX_AGE",
+    default=(
+        0
+        if IS_VERCEL
+        else (
+            60
+            if IS_PRODUCTION
+            else 0
+        )
+    ),
+    cast=int,
+)
 
-DATABASES = {
-    "default": {
-        "ENGINE": (
-            "django_prometheus."
-            "db.backends."
-            "postgresql"
-        ),
 
-        "NAME": config(
-            "POSTGRES_DB",
-            default="predictai",
-        ),
+if DATABASE_CONNECTION_URL:
 
-        "USER": config(
-            "POSTGRES_USER",
-            default="predictai_user",
-        ),
+    try:
+        import dj_database_url
 
-        "PASSWORD": config(
-            "POSTGRES_PASSWORD",
-            default="",
-        ),
+    except ImportError as exc:
+        raise RuntimeError(
+            (
+                "DATABASE_URL est définie mais "
+                "dj-database-url n'est pas installé. "
+                "Installe dj-database-url==3.1.2."
+            )
+        ) from exc
 
-        "HOST": config(
-            "POSTGRES_HOST",
-            default="127.0.0.1",
-        ),
 
-        "PORT": config(
-            "POSTGRES_PORT",
-            default=5432,
-            cast=int,
-        ),
+    database_config = (
+        dj_database_url.parse(
+            DATABASE_CONNECTION_URL,
 
-        "CONN_MAX_AGE": config(
-            "POSTGRES_CONN_MAX_AGE",
-            default=(
-                60
-                if IS_PRODUCTION
-                else 0
+            conn_max_age=(
+                0
+                if IS_VERCEL
+                else POSTGRES_CONN_MAX_AGE
             ),
-            cast=int,
-        ),
 
-        "CONN_HEALTH_CHECKS": True,
+            conn_health_checks=True,
+
+            # Recommandé avec les poolers
+            # PostgreSQL utilisés en serverless.
+            disable_server_side_cursors=(
+                IS_VERCEL
+            ),
+        )
+    )
+
+
+    # On conserve l'instrumentation
+    # django-prometheus.
+    database_config[
+        "ENGINE"
+    ] = (
+        "django_prometheus."
+        "db.backends."
+        "postgresql"
+    )
+
+
+    DATABASES = {
+        "default": (
+            database_config
+        )
     }
-}
+
+
+else:
+
+    POSTGRES_DB = (
+        first_config(
+            "POSTGRES_DB",
+            "POSTGRES_DATABASE",
+            "PGDATABASE",
+            default="predictai",
+        )
+    )
+
+
+    POSTGRES_USER = (
+        first_config(
+            "POSTGRES_USER",
+            "PGUSER",
+            default="predictai_user",
+        )
+    )
+
+
+    POSTGRES_PASSWORD = (
+        first_config(
+            "POSTGRES_PASSWORD",
+            "PGPASSWORD",
+            default="",
+        )
+    )
+
+
+    POSTGRES_HOST = (
+        first_config(
+            "POSTGRES_HOST",
+            "PGHOST",
+            default="127.0.0.1",
+        )
+    )
+
+
+    POSTGRES_PORT = int(
+        first_config(
+            "POSTGRES_PORT",
+            default="5432",
+        )
+    )
+
+
+    DATABASES = {
+        "default": {
+            "ENGINE": (
+                "django_prometheus."
+                "db.backends."
+                "postgresql"
+            ),
+
+            "NAME": (
+                POSTGRES_DB
+            ),
+
+            "USER": (
+                POSTGRES_USER
+            ),
+
+            "PASSWORD": (
+                POSTGRES_PASSWORD
+            ),
+
+            "HOST": (
+                POSTGRES_HOST
+            ),
+
+            "PORT": (
+                POSTGRES_PORT
+            ),
+
+            "CONN_MAX_AGE": (
+                POSTGRES_CONN_MAX_AGE
+            ),
+
+            "CONN_HEALTH_CHECKS": True,
+
+            "OPTIONS": {
+                "connect_timeout": config(
+                    (
+                        "POSTGRES_"
+                        "CONNECT_TIMEOUT"
+                    ),
+                    default=5,
+                    cast=int,
+                ),
+            },
+        }
+    }
 
 
 # ============================================================
 # PASSWORD VALIDATION
 # ============================================================
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -412,6 +827,7 @@ AUTH_PASSWORD_VALIDATORS = [
             "UserAttributeSimilarityValidator"
         ),
     },
+
     {
         "NAME": (
             "django.contrib.auth."
@@ -419,6 +835,7 @@ AUTH_PASSWORD_VALIDATORS = [
             "MinimumLengthValidator"
         ),
     },
+
     {
         "NAME": (
             "django.contrib.auth."
@@ -426,6 +843,7 @@ AUTH_PASSWORD_VALIDATORS = [
             "CommonPasswordValidator"
         ),
     },
+
     {
         "NAME": (
             "django.contrib.auth."
@@ -440,11 +858,19 @@ AUTH_PASSWORD_VALIDATORS = [
 # INTERNATIONALISATION
 # ============================================================
 
-LANGUAGE_CODE = "fr-fr"
 
-TIME_ZONE = "UTC"
+LANGUAGE_CODE = (
+    "fr-fr"
+)
+
+
+TIME_ZONE = (
+    "UTC"
+)
+
 
 USE_I18N = True
+
 
 USE_TZ = True
 
@@ -453,20 +879,28 @@ USE_TZ = True
 # STATIC
 # ============================================================
 
-STATIC_URL = "static/"
+
+STATIC_URL = (
+    "/static/"
+)
+
 
 STATICFILES_DIRS = [
-    BASE_DIR / "static",
+    BASE_DIR
+    / "static",
 ]
 
+
 STATIC_ROOT = (
-    BASE_DIR / "staticfiles"
+    BASE_DIR
+    / "staticfiles"
 )
 
 
 # ============================================================
-# STORAGE / WHITENOISE
+# STORAGE
 # ============================================================
+
 
 STORAGES = {
     "default": {
@@ -488,23 +922,56 @@ STORAGES = {
 # ============================================================
 # MEDIA
 # ============================================================
+#
+# Vercel :
+# seul /tmp est inscriptible.
+#
+# Les fichiers ne sont PAS persistants entre
+# les invocations.
+# ============================================================
 
-MEDIA_URL = "media/"
 
-MEDIA_ROOT = (
-    BASE_DIR / "media"
+MEDIA_URL = (
+    "/media/"
 )
+
+
+if IS_VERCEL:
+
+    MEDIA_ROOT = (
+        Path(
+            tempfile.gettempdir()
+        )
+        / "predictai-media"
+    )
+
+else:
+
+    MEDIA_ROOT = (
+        BASE_DIR
+        / "media"
+    )
 
 
 # ============================================================
 # UPLOADS
 # ============================================================
+#
+# Vercel Functions limite actuellement
+# le payload HTTP à 4,5 MB.
+# ============================================================
+
 
 PREDICTAI_MAX_REQUEST_MB = config(
     "PREDICTAI_MAX_REQUEST_MB",
-    default=30,
+    default=(
+        4
+        if IS_VERCEL
+        else 30
+    ),
     cast=int,
 )
+
 
 PREDICTAI_MAX_REQUEST_BYTES = (
     PREDICTAI_MAX_REQUEST_MB
@@ -512,20 +979,30 @@ PREDICTAI_MAX_REQUEST_BYTES = (
     * 1024
 )
 
+
 DATA_UPLOAD_MAX_MEMORY_SIZE = (
-    5 * 1024 * 1024
+    5
+    * 1024
+    * 1024
 )
+
 
 FILE_UPLOAD_MAX_MEMORY_SIZE = (
-    2 * 1024 * 1024
+    2
+    * 1024
+    * 1024
 )
 
-DATA_UPLOAD_MAX_NUMBER_FIELDS = 2000
+
+DATA_UPLOAD_MAX_NUMBER_FIELDS = (
+    2000
+)
 
 
 # ============================================================
 # DJANGO REST FRAMEWORK
 # ============================================================
+
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -562,29 +1039,37 @@ REST_FRAMEWORK = {
 
 
 # ============================================================
-# PHASE 20
 # OPENAPI / SWAGGER / REDOC
 # ============================================================
 
+
 SPECTACULAR_SETTINGS = {
-    "TITLE": "PredictAI REST API",
+    "TITLE": (
+        "PredictAI REST API"
+    ),
 
     "DESCRIPTION": (
         "API REST v1 de PredictAI. "
-        "Elle permet l'authentification par token, "
-        "la prédiction du churn client, "
-        "la consultation de l'historique, "
-        "l'accès aux statistiques utilisateur "
-        "et aux informations du modèle Machine Learning."
+        "Elle permet l'authentification "
+        "par token, la prédiction du churn "
+        "client, la consultation de "
+        "l'historique, l'accès aux "
+        "statistiques utilisateur et aux "
+        "informations du modèle Machine "
+        "Learning."
     ),
 
-    "VERSION": "1.0.0",
+    "VERSION": (
+        "1.0.0"
+    ),
 
     "SERVE_INCLUDE_SCHEMA": False,
 
     "COMPONENT_SPLIT_REQUEST": True,
 
-    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "SCHEMA_PATH_PREFIX": (
+        r"/api/v1"
+    ),
 
     "SORT_OPERATIONS": True,
 
@@ -610,51 +1095,78 @@ SPECTACULAR_SETTINGS = {
 
     "TAGS": [
         {
-            "name": "Documentation",
+            "name": (
+                "Documentation"
+            ),
+
             "description": (
                 "Informations générales "
                 "sur l'API PredictAI."
             ),
         },
+
         {
-            "name": "Authentification",
+            "name": (
+                "Authentification"
+            ),
+
             "description": (
                 "Création et révocation "
                 "des tokens API."
             ),
         },
+
         {
-            "name": "Compte",
+            "name": (
+                "Compte"
+            ),
+
             "description": (
                 "Informations relatives "
-                "à l'utilisateur authentifié."
+                "à l'utilisateur "
+                "authentifié."
             ),
         },
+
         {
-            "name": "Prédictions",
+            "name": (
+                "Prédictions"
+            ),
+
             "description": (
                 "Prédiction du churn et "
                 "historique utilisateur."
             ),
         },
+
         {
-            "name": "Statistiques",
+            "name": (
+                "Statistiques"
+            ),
+
             "description": (
                 "Statistiques consolidées "
                 "des prédictions."
             ),
         },
+
         {
-            "name": "Modèle",
+            "name": (
+                "Modèle"
+            ),
+
             "description": (
-                "Informations publiques sur "
-                "le modèle Machine Learning."
+                "Informations publiques "
+                "sur le modèle Machine "
+                "Learning."
             ),
         },
     ],
 
     "CONTACT": {
-        "name": "PredictAI",
+        "name": (
+            "PredictAI"
+        ),
     },
 }
 
@@ -662,6 +1174,7 @@ SPECTACULAR_SETTINGS = {
 # ============================================================
 # DEFAULT PRIMARY KEY
 # ============================================================
+
 
 DEFAULT_AUTO_FIELD = (
     "django.db.models.BigAutoField"
@@ -672,16 +1185,19 @@ DEFAULT_AUTO_FIELD = (
 # REDIS
 # ============================================================
 
+
 REDIS_HOST = config(
     "REDIS_HOST",
     default="127.0.0.1",
 )
+
 
 REDIS_PORT = config(
     "REDIS_PORT",
     default=6379,
     cast=int,
 )
+
 
 REDIS_URL = (
     f"redis://"
@@ -694,6 +1210,7 @@ REDIS_URL = (
 # CACHE
 # ============================================================
 
+
 PREDICTAI_CACHE_BACKEND = (
     config(
         "PREDICTAI_CACHE_BACKEND",
@@ -702,6 +1219,7 @@ PREDICTAI_CACHE_BACKEND = (
     .strip()
     .lower()
 )
+
 
 PREDICTAI_CACHE_URL = config(
     "PREDICTAI_CACHE_URL",
@@ -713,7 +1231,11 @@ PREDICTAI_CACHE_URL = config(
 )
 
 
-if PREDICTAI_CACHE_BACKEND == "redis":
+if (
+    PREDICTAI_CACHE_BACKEND
+    == "redis"
+):
+
     CACHES = {
         "default": {
             "BACKEND": (
@@ -721,13 +1243,22 @@ if PREDICTAI_CACHE_BACKEND == "redis":
                 "cache.backends.redis."
                 "RedisCache"
             ),
-            "LOCATION": PREDICTAI_CACHE_URL,
-            "KEY_PREFIX": "predictai",
+
+            "LOCATION": (
+                PREDICTAI_CACHE_URL
+            ),
+
+            "KEY_PREFIX": (
+                "predictai"
+            ),
+
             "TIMEOUT": 300,
         }
     }
 
+
 else:
+
     CACHES = {
         "default": {
             "BACKEND": (
@@ -735,10 +1266,15 @@ else:
                 "cache.backends.locmem."
                 "LocMemCache"
             ),
+
             "LOCATION": (
                 "predictai-default-cache"
             ),
-            "KEY_PREFIX": "predictai",
+
+            "KEY_PREFIX": (
+                "predictai"
+            ),
+
             "TIMEOUT": 300,
         }
     }
@@ -748,11 +1284,18 @@ else:
 # RATE LIMITING
 # ============================================================
 
-PREDICTAI_RATE_LIMIT_ENABLED = config(
-    "PREDICTAI_RATE_LIMIT_ENABLED",
-    default=IS_PRODUCTION,
-    cast=bool,
+
+PREDICTAI_RATE_LIMIT_ENABLED = (
+    config(
+        (
+            "PREDICTAI_RATE_LIMIT_"
+            "ENABLED"
+        ),
+        default=IS_PRODUCTION,
+        cast=bool,
+    )
 )
+
 
 PREDICTAI_RATE_LIMITS = {
     "accounts:login": {
@@ -786,17 +1329,25 @@ PREDICTAI_RATE_LIMITS = {
 # CONTENT SECURITY POLICY
 # ============================================================
 
+
 PREDICTAI_CSP_ENABLED = config(
     "PREDICTAI_CSP_ENABLED",
     default=True,
     cast=bool,
 )
 
-PREDICTAI_CSP_REPORT_ONLY = config(
-    "PREDICTAI_CSP_REPORT_ONLY",
-    default=True,
-    cast=bool,
+
+PREDICTAI_CSP_REPORT_ONLY = (
+    config(
+        (
+            "PREDICTAI_CSP_"
+            "REPORT_ONLY"
+        ),
+        default=True,
+        cast=bool,
+    )
 )
+
 
 PREDICTAI_CSP_POLICY = (
     "default-src 'self'; "
@@ -838,31 +1389,77 @@ PREDICTAI_CSP_POLICY = (
 # ============================================================
 # CELERY
 # ============================================================
+#
+# Sur Vercel il n'y a pas de worker Celery
+# permanent.
+#
+# Les tâches sont donc exécutées immédiatement
+# dans la Function.
+#
+# Pour un vrai traitement asynchrone à grande
+# échelle il faudra ensuite utiliser Vercel
+# Queues ou un worker externe.
+# ============================================================
 
-CELERY_BROKER_URL = REDIS_URL
 
-CELERY_RESULT_BACKEND = REDIS_URL
+if IS_VERCEL:
 
-CELERY_TIMEZONE = TIME_ZONE
+    CELERY_BROKER_URL = (
+        "memory://"
+    )
+
+    CELERY_RESULT_BACKEND = (
+        "cache+memory://"
+    )
+
+    CELERY_TASK_ALWAYS_EAGER = True
+
+    CELERY_TASK_EAGER_PROPAGATES = True
+
+
+else:
+
+    CELERY_BROKER_URL = (
+        REDIS_URL
+    )
+
+    CELERY_RESULT_BACKEND = (
+        REDIS_URL
+    )
+
+    CELERY_TASK_ALWAYS_EAGER = False
+
+    CELERY_TASK_EAGER_PROPAGATES = False
+
+
+CELERY_TIMEZONE = (
+    TIME_ZONE
+)
+
 
 CELERY_ENABLE_UTC = True
+
 
 CELERY_ACCEPT_CONTENT = [
     "json",
 ]
 
-CELERY_TASK_SERIALIZER = "json"
 
-CELERY_RESULT_SERIALIZER = "json"
+CELERY_TASK_SERIALIZER = (
+    "json"
+)
+
+
+CELERY_RESULT_SERIALIZER = (
+    "json"
+)
+
 
 CELERY_TASK_TRACK_STARTED = True
 
 
-# ============================================================
-# CELERY EVENTS / MONITORING
-# ============================================================
-
 CELERY_WORKER_SEND_TASK_EVENTS = True
+
 
 CELERY_TASK_SEND_SENT_EVENT = True
 
@@ -871,8 +1468,12 @@ CELERY_TASK_SEND_SENT_EVENT = True
 # CELERY BEAT
 # ============================================================
 
+
 CELERY_BEAT_SCHEDULE = {
-    "recover-stale-prediction-batches": {
+    (
+        "recover-stale-"
+        "prediction-batches"
+    ): {
         "task": (
             "predictions."
             "recover_stale_batches"
@@ -885,7 +1486,10 @@ CELERY_BEAT_SCHEDULE = {
         },
     },
 
-    "cleanup-old-prediction-batch-files": {
+    (
+        "cleanup-old-"
+        "prediction-batch-files"
+    ): {
         "task": (
             "predictions."
             "cleanup_old_batch_files"
@@ -907,12 +1511,14 @@ CELERY_BEAT_SCHEDULE = {
 # MACHINE LEARNING
 # ============================================================
 
+
 PREDICTAI_MODEL_PATH = (
     BASE_DIR
     / "artifacts"
     / "models"
     / "predictai_churn_v1.joblib"
 )
+
 
 PREDICTAI_MODEL_SOURCE = (
     config(
@@ -928,39 +1534,68 @@ PREDICTAI_MODEL_SOURCE = (
 # MLFLOW
 # ============================================================
 
+
 MLFLOW_TRACKING_URI = config(
     "MLFLOW_TRACKING_URI",
-    default="http://127.0.0.1:5050",
-)
-
-MLFLOW_EXPERIMENT_NAME = config(
-    "MLFLOW_EXPERIMENT_NAME",
-    default="PredictAI-Churn",
-)
-
-MLFLOW_REGISTERED_MODEL_NAME = config(
-    "MLFLOW_REGISTERED_MODEL_NAME",
-    default="PredictAI-Churn-Model",
-)
-
-MLFLOW_REGISTERED_MODEL_ALIAS = config(
-    "MLFLOW_REGISTERED_MODEL_ALIAS",
-    default="champion",
-)
-
-PREDICTAI_MLFLOW_MODEL_URI = config(
-    "PREDICTAI_MLFLOW_MODEL_URI",
     default=(
-        f"models:/"
-        f"{MLFLOW_REGISTERED_MODEL_NAME}"
-        f"@{MLFLOW_REGISTERED_MODEL_ALIAS}"
+        "http://127.0.0.1:5050"
     ),
 )
 
-PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL = config(
-    "PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL",
-    default=True,
-    cast=bool,
+
+MLFLOW_EXPERIMENT_NAME = config(
+    "MLFLOW_EXPERIMENT_NAME",
+    default=(
+        "PredictAI-Churn"
+    ),
+)
+
+
+MLFLOW_REGISTERED_MODEL_NAME = (
+    config(
+        (
+            "MLFLOW_REGISTERED_"
+            "MODEL_NAME"
+        ),
+        default=(
+            "PredictAI-Churn-Model"
+        ),
+    )
+)
+
+
+MLFLOW_REGISTERED_MODEL_ALIAS = (
+    config(
+        (
+            "MLFLOW_REGISTERED_"
+            "MODEL_ALIAS"
+        ),
+        default="champion",
+    )
+)
+
+
+PREDICTAI_MLFLOW_MODEL_URI = (
+    config(
+        "PREDICTAI_MLFLOW_MODEL_URI",
+        default=(
+            f"models:/"
+            f"{MLFLOW_REGISTERED_MODEL_NAME}"
+            f"@{MLFLOW_REGISTERED_MODEL_ALIAS}"
+        ),
+    )
+)
+
+
+PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL = (
+    config(
+        (
+            "PREDICTAI_MLFLOW_"
+            "FALLBACK_TO_LOCAL"
+        ),
+        default=True,
+        cast=bool,
+    )
 )
 
 
@@ -968,16 +1603,32 @@ PREDICTAI_MLFLOW_FALLBACK_TO_LOCAL = config(
 # MLOPS / RETRAINING
 # ============================================================
 
-PREDICTAI_RETRAIN_MAX_UPLOAD_MB = config(
-    "PREDICTAI_RETRAIN_MAX_UPLOAD_MB",
-    default=25,
-    cast=int,
+
+PREDICTAI_RETRAIN_MAX_UPLOAD_MB = (
+    config(
+        (
+            "PREDICTAI_RETRAIN_"
+            "MAX_UPLOAD_MB"
+        ),
+        default=(
+            4
+            if IS_VERCEL
+            else 25
+        ),
+        cast=int,
+    )
 )
 
-PREDICTAI_RETRAIN_MIN_ROWS = config(
-    "PREDICTAI_RETRAIN_MIN_ROWS",
-    default=100,
-    cast=int,
+
+PREDICTAI_RETRAIN_MIN_ROWS = (
+    config(
+        (
+            "PREDICTAI_RETRAIN_"
+            "MIN_ROWS"
+        ),
+        default=100,
+        cast=int,
+    )
 )
 
 
@@ -985,11 +1636,16 @@ PREDICTAI_RETRAIN_MIN_ROWS = config(
 # AUTHENTIFICATION WEB
 # ============================================================
 
-LOGIN_URL = "accounts:login"
+
+LOGIN_URL = (
+    "accounts:login"
+)
+
 
 LOGIN_REDIRECT_URL = (
     "dashboard:dashboard"
 )
+
 
 LOGOUT_REDIRECT_URL = (
     "accounts:login"
@@ -1000,11 +1656,14 @@ LOGOUT_REDIRECT_URL = (
 # PROMETHEUS
 # ============================================================
 
+
 PROMETHEUS_METRIC_NAMESPACE = (
     "predictai"
 )
 
+
 PROMETHEUS_EXPORT_MIGRATIONS = False
+
 
 PROMETHEUS_LATENCY_BUCKETS = (
     0.01,
@@ -1023,13 +1682,16 @@ PROMETHEUS_LATENCY_BUCKETS = (
     25.0,
     50.0,
     75.0,
-    float("inf"),
+    float(
+        "inf"
+    ),
 )
 
 
 # ============================================================
 # LOGGING
 # ============================================================
+
 
 LOG_LEVEL = (
     config(
@@ -1039,6 +1701,7 @@ LOG_LEVEL = (
     .strip()
     .upper()
 )
+
 
 LOGGING = {
     "version": 1,
@@ -1053,6 +1716,7 @@ LOGGING = {
                 "{name} "
                 "{message}"
             ),
+
             "style": "{",
         },
     },
@@ -1062,7 +1726,10 @@ LOGGING = {
             "class": (
                 "logging.StreamHandler"
             ),
-            "formatter": "verbose",
+
+            "formatter": (
+                "verbose"
+            ),
         },
     },
 
@@ -1070,7 +1737,10 @@ LOGGING = {
         "handlers": [
             "console",
         ],
-        "level": LOG_LEVEL,
+
+        "level": (
+            LOG_LEVEL
+        ),
     },
 
     "loggers": {
@@ -1078,7 +1748,11 @@ LOGGING = {
             "handlers": [
                 "console",
             ],
-            "level": "WARNING",
+
+            "level": (
+                "WARNING"
+            ),
+
             "propagate": False,
         },
 
@@ -1086,7 +1760,11 @@ LOGGING = {
             "handlers": [
                 "console",
             ],
-            "level": LOG_LEVEL,
+
+            "level": (
+                LOG_LEVEL
+            ),
+
             "propagate": False,
         },
 
@@ -1094,7 +1772,11 @@ LOGGING = {
             "handlers": [
                 "console",
             ],
-            "level": LOG_LEVEL,
+
+            "level": (
+                LOG_LEVEL
+            ),
+
             "propagate": False,
         },
     },
