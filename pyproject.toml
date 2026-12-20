@@ -55,3 +55,6 @@ if [ -n "$DATABASE_URL" ]; then
 fi
 python manage.py collectstatic --noinput
 '''
+
+[tool.vercel]
+entrypoint = "config.wsgi:application"
