@@ -69,3 +69,5 @@ artifacts/models/xgboost_tuned.joblib
 #
 # artifacts/models/predictai_churn_v1.joblib
 # artifacts/models/predictai_churn_v1_metadata.json
+!apps/monitoring/
+!apps/monitoring/**
