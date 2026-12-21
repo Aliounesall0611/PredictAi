@@ -1682,9 +1682,7 @@ PROMETHEUS_LATENCY_BUCKETS = (
     25.0,
     50.0,
     75.0,
-    float(
-        "inf"
-    ),
+    100000.0,
 )
 
 
